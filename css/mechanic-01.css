@@ -514,9 +514,25 @@ label,th {
     color: var(--red);
     border: 1px solid var(--red);
 }
-#clearAll.clear-btn:hover {
+/* Clear All - All Themes */
+
+html[data-theme] #clearAll.clear-btn {
+    border-color: #d90039 !important;
+    transition: all .25s ease;
+}
+
+html[data-theme="dark"] #clearAll.clear-btn,
+html[data-theme="contrast"] #clearAll.clear-btn {
+    color: #ffffff !important;
+}
+
+html[data-theme="light"] #clearAll.clear-btn {
+    color: #d90039 !important;
+}
+
+html[data-theme] #clearAll.clear-btn:hover {
     background: #d90039 !important;
     color: #ffffff !important;
     border-color: #d90039 !important;
-    box-shadow: 0 0 12px rgba(217, 0, 57, .35);
+    box-shadow: 0 0 12px rgba(217, 0, 57, .35) !important;
 }
