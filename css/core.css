@@ -117,3 +117,114 @@ h1 {
 #characterRows td.character-copied {
     color: #16ce91;
 }
+
+/* Restore the approved Cyberpunk module cards and floating panel. */
+#studio .core-tile {
+    --tile-edge: color-mix(in srgb, var(--red) 40%, var(--line));
+    position: relative;
+    border: 0;
+    padding: 1px;
+    background: var(--tile-edge);
+    transition: background .3s ease, filter .3s ease;
+}
+#studio .core-tile .fold-heading {
+    background: var(--panel);
+    clip-path: polygon(10px 0, 100% 0, 100% calc(100% - 10px), calc(100% - 10px) 100%, 0 100%, 0 10px);
+}
+#studio .core-tile button.fold-toggle {
+    position: relative;
+    display: grid;
+    grid-template-columns: 1fr auto;
+    grid-template-rows: auto 1fr auto;
+    align-items: center;
+    gap: 8px;
+    min-height: 108px;
+    padding: 10px;
+    box-shadow: none !important;
+    text-transform: none;
+}
+#studio .core-meta {
+    color: color-mix(in srgb, var(--red) 65%, var(--text));
+    font-size: 11px;
+    font-weight: 500;
+    letter-spacing: 1px;
+}
+#studio .core-symbol {
+    grid-column: 1 / -1;
+    color: var(--red);
+    font-size: 28px;
+    line-height: 1;
+}
+#studio .core-label {
+    grid-column: 1 / -1;
+    overflow-wrap: anywhere;
+    font-weight: 700;
+    line-height: 1.2;
+}
+#studio .core-tile:hover,
+#studio .core-tile.is-active {
+    background: var(--red);
+    filter: drop-shadow(0 0 7px color-mix(in srgb, var(--red) 30%, transparent));
+}
+#studio .core-tile:hover .fold-toggle,
+#studio .core-tile.is-active .fold-toggle {
+    box-shadow: inset 4px 0 var(--red) !important;
+    background: color-mix(in srgb, var(--red) 7%, var(--panel)) !important;
+}
+#studio .core-float {
+    border-left: 4px solid var(--red);
+}
+#studio .core-float-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    border-bottom: 1px solid color-mix(in srgb, var(--red) 40%, var(--line));
+    padding-bottom: 12px;
+    margin-bottom: 16px;
+}
+#studio .core-float-header h3 {
+    margin: 4px 0 0;
+    font-size: 24px;
+    color: var(--text);
+}
+#studio .core-close {
+    width: 48px;
+    height: 48px;
+    padding: 0;
+    border: 1px solid var(--red);
+    color: var(--red);
+    font-size: 25px;
+    flex-shrink: 0;
+}
+#studio #characterSearch,
+#studio #characterNew {
+    min-height: 44px;
+    border-radius: 12px;
+    padding: 10px 12px;
+}
+#studio #brandCharacters .fieldline {
+    margin: 12px 0 16px;
+}
+#studio #brandCharacters table {
+    table-layout: fixed;
+    width: 100%;
+}
+#studio #brandCharacters th {
+    color: var(--red);
+    background: color-mix(in srgb, var(--red) 7%, var(--panel));
+}
+#studio #brandCharacters td {
+    overflow-wrap: anywhere;
+    transition: background .2s ease, color .2s ease;
+}
+#studio #brandCharacters td:hover {
+    background: color-mix(in srgb, var(--red) 12%, var(--panel));
+}
+@media (prefers-reduced-motion: reduce) {
+    #studio .core-tile,
+    #studio .core-float {
+        animation: none;
+        transition: none;
+    }
+}

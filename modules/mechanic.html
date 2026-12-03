@@ -20,6 +20,7 @@
    <link href="../css/mechanic-06.css" rel="stylesheet"/>
    <link href="../css/cms-prep.css?v=12.9" rel="stylesheet"/>
   </link>
+  <link rel="stylesheet" href="../css/camp-id.css?v=2.0.2">
  </head>
  <body>
   <main>
@@ -298,51 +299,32 @@ GWP 1" rows="5"></textarea>
      <img alt="KV preview"/>
     </dialog>
    </section>
-   <section hidden="" id="campIdPanel">
-    <h2>
-     ⌬ CAMPAIGN_ID.EXE
-    </h2>
-    <div style="display:grid;grid-template-columns:1fr 1fr;gap:16px">
-     <div>
-      <label>
-       PASTE SOURCE DATA
-      </label>
-      <textarea id="campIdSource" rows="15" style="width:100%"></textarea>
-      <button id="campExtract">
-       Extract IDs
-      </button>
-      <button id="campClear">
-       Clear All
-      </button>
-     </div>
-     <div>
-      <div id="campStats" style="display:flex;gap:20px;color:#00c66b">
+   <section hidden id="campIdPanel">
+    <h2>⌬ CAMPAIGN_ID.EXE</h2>
+    <div class="camp-layout">
+     <div class="camp-source">
+      <label for="campIdSource">SOURCE INPUT / CAMP</label>
+      <textarea id="campIdSource" placeholder="Paste Google Sheets data..."></textarea>
+      <div class="camp-actions">
+       <button id="campExtract" type="button">Extract IDs</button>
+       <button id="campClear" type="button">Clear All</button>
       </div>
-      <button id="campCopy" style="background:#00c66b;color:#07150d">
-       Copy Camp ID
-      </button>
-      <div style="max-height:420px;overflow:auto">
+      <small>GOOGLE SHEETS COMPATIBLE<br>5-DIGIT ID · SPACE · TAB · QUOTES · HYPHEN</small>
+     </div>
+     <div class="camp-result">
+      <div id="campStats" class="camp-stats">
+       <div><small>TOTAL</small><strong id="campTotal">0</strong></div>
+       <div><small>EXTRACTED</small><strong id="campFound">0</strong></div>
+       <div><small>NOT FOUND</small><strong id="campMissing">0</strong></div>
+      </div>
+      <div class="camp-scroll">
        <table>
-        <thead>
-         <tr>
-          <th>
-           NO.
-          </th>
-          <th>
-           CAMP
-          </th>
-          <th>
-           REGEN
-          </th>
-          <th>
-           COPY
-          </th>
-         </tr>
-        </thead>
-        <tbody id="campRows">
-        </tbody>
+        <colgroup><col style="width:10%"><col style="width:49%"><col style="width:19%"><col style="width:22%"></colgroup>
+        <thead><tr><th>NO.</th><th>CAMP</th><th>REGEN</th><th>COPY</th></tr></thead>
+        <tbody id="campRows"></tbody>
        </table>
       </div>
+      <button id="campCopy" type="button">Copy Camp ID</button>
      </div>
     </div>
    </section>
@@ -353,7 +335,7 @@ GWP 1" rows="5"></textarea>
   </script>
   <script src="../js/mechanic-02.js">
   </script>
-  <script src="../js/camp-id.js">
+  <script src="../js/camp-id.js?v=2.0.2">
   </script>
  </body>
 </html>

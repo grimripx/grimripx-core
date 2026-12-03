@@ -17,13 +17,15 @@
         const lines = source ? source.split(/\r?\n/) : [];
         ids = lines.map(line => line.match(/(?:^|[\s"-])(\d{5})(?=[\s"-]|$)/)?.[1] || '');
         const found = ids.filter(Boolean).length;
-        get('campStats').textContent = `TOTAL ${lines.length} / EXTRACTED ${found} / NOT FOUND ${lines.length - found}`;
+        get('campTotal').textContent = lines.length;
+        get('campFound').textContent = found;
+        get('campMissing').textContent = lines.length - found;
         const rows = get('campRows');
         rows.replaceChildren();
         lines.forEach((line, index) => {
             const row = rows.insertRow();
             [index + 1, line.replace(/"/g, '').replace(/\t/g, ' '), ids[index] || 'NOT FOUND'].forEach(value => row.insertCell().textContent = value);
-            row.cells[2].style.color = ids[index] ? '#00c66b' : '#ff4359';
+            row.cells[2].className = ids[index] ? 'camp-found' : 'camp-missing';
             const button = document.createElement('button');
             button.textContent = 'Copy';
             button.disabled = !ids[index];

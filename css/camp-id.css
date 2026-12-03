@@ -1,0 +1,105 @@
+/* Campaign ID Extractor: scoped to this sub-tab only. */
+#campIdPanel[hidden] {
+    display: none !important;
+}
+#campIdPanel .camp-layout {
+    display: grid;
+    grid-template-columns: minmax(0, 40fr) minmax(0, 60fr);
+    gap: 18px;
+    align-items: start;
+}
+#campIdPanel .camp-source,
+#campIdPanel .camp-result {
+    min-width: 0;
+    width: 100%;
+}
+#campIdPanel label {
+    display: block;
+    margin-bottom: 10px;
+}
+#campIdSource {
+    display: block;
+    width: 100%;
+    min-height: 425px;
+    padding: 14px;
+    border-radius: 16px;
+    resize: vertical;
+    line-height: 1.65;
+    box-sizing: border-box;
+}
+#campIdPanel .camp-actions {
+    display: flex;
+    gap: 10px;
+    margin: 16px 0;
+}
+#campIdPanel .camp-stats {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 10px;
+    margin-bottom: 16px;
+}
+#campIdPanel .camp-stats > div {
+    border: 1px solid var(--border);
+    padding: 12px;
+    min-width: 0;
+}
+#campIdPanel .camp-stats strong {
+    display: block;
+    color: var(--accent);
+    font-size: 32px;
+    line-height: 1.2;
+}
+#campIdPanel .camp-scroll {
+    max-height: 425px;
+    overflow: auto;
+    margin-bottom: 16px;
+}
+#campIdPanel table {
+    width: 100%;
+    min-width: 0;
+    table-layout: fixed;
+    border-collapse: collapse;
+}
+#campIdPanel th,
+#campIdPanel td {
+    padding: 10px;
+    border: 1px solid var(--border);
+    text-align: left;
+    overflow-wrap: anywhere;
+}
+#campIdPanel th {
+    position: sticky;
+    top: 0;
+    z-index: 1;
+    background: color-mix(in srgb, var(--accent) 7%, var(--bg));
+}
+#campIdPanel tbody tr:nth-child(even) {
+    background: color-mix(in srgb, var(--accent) 4%, var(--bg));
+}
+#campIdPanel tbody td:last-child {
+    text-align: center;
+}
+#campIdPanel .camp-found {
+    color: var(--accent);
+    font-weight: 700;
+    font-size: 20px !important;
+}
+#campIdPanel .camp-missing {
+    color: #ff4359;
+    font-weight: 700;
+}
+#campIdPanel button {
+    width: auto;
+    min-width: 0;
+    padding: 10px 16px;
+}
+#campExtract,
+#campCopy {
+    background: var(--accent) !important;
+    color: var(--accent-text) !important;
+}
+@media (max-width: 700px) {
+    #campIdPanel .camp-layout {
+        grid-template-columns: minmax(0, 1fr);
+    }
+}
