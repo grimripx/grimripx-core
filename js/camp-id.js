@@ -1,0 +1,48 @@
+/* Campaign ID Extractor. */
+(() => {
+    const get = id => document.getElementById(id);
+    const panel = get('campIdPanel');
+    const tab = get('campIdTab');
+    const otherTabs = [...document.querySelectorAll('[data-prep-tab]')];
+    const sections = [...document.querySelectorAll('main > section')];
+    let ids = [];
+    async function copyId(value, button) {
+        await navigator.clipboard.writeText(value);
+        const label = button.textContent;
+        button.textContent = 'Copied!';
+        setTimeout(() => button.textContent = label, 900);
+    }
+    function extract() {
+        const source = get('campIdSource').value;
+        const lines = source ? source.split(/\r?\n/) : [];
+        ids = lines.map(line => line.match(/(?:^|[\s"-])(\d{5})(?=[\s"-]|$)/)?.[1] || '');
+        const found = ids.filter(Boolean).length;
+        get('campStats').textContent = `TOTAL ${lines.length} / EXTRACTED ${found} / NOT FOUND ${lines.length - found}`;
+        const rows = get('campRows');
+        rows.replaceChildren();
+        lines.forEach((line, index) => {
+            const row = rows.insertRow();
+            [index + 1, line.replace(/"/g, '').replace(/\t/g, ' '), ids[index] || 'NOT FOUND'].forEach(value => row.insertCell().textContent = value);
+            row.cells[2].style.color = ids[index] ? '#00c66b' : '#ff4359';
+            const button = document.createElement('button');
+            button.textContent = 'Copy';
+            button.disabled = !ids[index];
+            button.onclick = () => copyId(ids[index], button);
+            row.insertCell().append(button);
+        });
+    }
+    tab.onclick = () => {
+        sections.forEach(section => section.hidden = section !== panel);
+        otherTabs.forEach(button => button.setAttribute('aria-pressed', 'false'));
+        tab.setAttribute('aria-pressed', 'true');
+        extract();
+    };
+    otherTabs.forEach(button => button.addEventListener('click', () => {
+        panel.hidden = true;
+        tab.setAttribute('aria-pressed', 'false');
+    }));
+    get('campIdSource').oninput = extract;
+    get('campExtract').onclick = extract;
+    get('campClear').onclick = () => { get('campIdSource').value = ''; extract(); };
+    get('campCopy').onclick = () => copyId(ids.join('\n'), get('campCopy'));
+})();
