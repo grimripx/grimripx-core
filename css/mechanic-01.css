@@ -514,6 +514,9 @@ label,th {
     color: var(--red);
     border: 1px solid var(--red);
 }
-.clear-btn:hover {
-    background: var(--hover);
+#clearAll.clear-btn:hover {
+    background: #d90039 !important;
+    color: #ffffff !important;
+    border-color: #d90039 !important;
+    box-shadow: 0 0 12px rgba(217, 0, 57, .35);
 }
