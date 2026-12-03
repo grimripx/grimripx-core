@@ -99,6 +99,9 @@ h1 {
 #studio .core-right .ref, #studio .sku-default .ref {
     flex-wrap: wrap;
 }
+#studio .core-right .ref .copy {
+    margin-left: auto;
+}
 #studio .core-float table {
     min-width: 0;
 }
