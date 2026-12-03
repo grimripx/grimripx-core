@@ -272,18 +272,25 @@ html[data-theme="dark"] #clearAll,
 html[data-theme="contrast"] #clearAll {
     color: #ffffff !important;
 }
+/* Clear All button */
 
-html[data-theme="light"] #clearAll {
+html[data-theme="dark"] #clearAll.clear-btn,
+html[data-theme="contrast"] #clearAll.clear-btn {
+    color: #ffffff !important;
+}
+
+html[data-theme="light"] #clearAll.clear-btn {
     color: #d90039 !important;
 }
 
-#clearAll {
-    transition: background .25s ease, color .25s ease, box-shadow .25s ease;
+html[data-theme] #clearAll.clear-btn {
+    border-color: #d90039 !important;
+    transition: all .25s ease;
 }
 
-#clearAll:hover {
+html[data-theme] #clearAll.clear-btn:hover {
     background: #d90039 !important;
-    border-color: #d90039 !important;
     color: #ffffff !important;
-    box-shadow: 0 0 12px rgba(217, 0, 57, .35);
+    border-color: #d90039 !important;
+    box-shadow: 0 0 12px rgba(217, 0, 57, .35) !important;
 }
