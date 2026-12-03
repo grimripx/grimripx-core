@@ -14,7 +14,7 @@
     }
     function extract() {
         const source = get('campIdSource').value;
-        const lines = source ? source.split(/\r?\n/) : [];
+        const lines = source ? source.split(/\r?\n/).map(line => line.trim()).filter(Boolean) : [];
         ids = lines.map(line => line.match(/(?:^|[\s"-])(\d{5})(?=[\s"-]|$)/)?.[1] || '');
         const found = ids.filter(Boolean).length;
         get('campTotal').textContent = lines.length;
