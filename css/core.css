@@ -48,6 +48,12 @@ h1 {
     overflow: auto;
     animation: core-enter .35s ease;
 }
+
+#studio .core-float.is-closing {
+    animation: core-exit 250ms ease forwards;
+    pointer-events: none;
+}
+
 @keyframes core-enter {
     from {
         opacity: 0;
