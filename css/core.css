@@ -266,3 +266,24 @@ h1 {
 #studio #titlesBody {
     display: block !important;
 }
+/* Clear All button */
+
+html[data-theme="dark"] #clearAll,
+html[data-theme="contrast"] #clearAll {
+    color: #ffffff !important;
+}
+
+html[data-theme="light"] #clearAll {
+    color: #d90039 !important;
+}
+
+#clearAll {
+    transition: background .25s ease, color .25s ease, box-shadow .25s ease;
+}
+
+#clearAll:hover {
+    background: #d90039 !important;
+    border-color: #d90039 !important;
+    color: #ffffff !important;
+    box-shadow: 0 0 12px rgba(217, 0, 57, .35);
+}
