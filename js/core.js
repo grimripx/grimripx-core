@@ -4,13 +4,12 @@ let coreOpen = null;
 function closeCore(immediate = false) {
     if (!coreOpen) return;
 
-    const { tile, body, overlay, button } = coreOpen;
-
-    if (overlay.classList.contains('is-closing')) {
-        if (immediate !== true) return;
-    }
+    const current = coreOpen;
+    const { tile, body, overlay, button } = current;
 
     function finishClose() {
+        if (coreOpen !== current) return;
+
         body.hidden = true;
         tile.append(body);
         overlay.remove();
@@ -27,17 +26,14 @@ function closeCore(immediate = false) {
         return;
     }
 
+    if (overlay.classList.contains('is-closing')) {
+        return;
+    }
+
     overlay.classList.add('is-closing');
     tile.classList.remove('is-active');
 
-    overlay.addEventListener('animationend', event => {
-        if (
-            event.target === overlay &&
-            event.animationName === 'core-exit'
-        ) {
-            finishClose();
-        }
-    }, { once: true });
+    setTimeout(finishClose, 250);
 }
 coreTiles.forEach((tile, index) => {
     const button = tile.querySelector('.fold-toggle');
