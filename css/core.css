@@ -248,3 +248,21 @@ h1 {
         transition: none;
     }
 }
+/* Remove nested Template / Result panel */
+
+#studio .title-group .title-fold > .fold-heading {
+    display: none !important;
+}
+
+#studio .title-group .title-fold {
+    border: none !important;
+    box-shadow: none !important;
+    background: transparent !important;
+    padding: 0 !important;
+    margin: 0 !important;
+    clip-path: none !important;
+}
+
+#studio #titlesBody {
+    display: block !important;
+}
