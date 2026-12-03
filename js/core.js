@@ -1,16 +1,43 @@
 /* Floating reference modules and persistent brand characters. */
 const coreTiles = [...document.querySelectorAll('.core-tile')];
 let coreOpen = null;
-function closeCore() {
+function closeCore(immediate = false) {
     if (!coreOpen) return;
+
     const { tile, body, overlay, button } = coreOpen;
-    body.hidden = true;
-    tile.append(body);
-    overlay.remove();
+
+    if (overlay.classList.contains('is-closing')) {
+        if (immediate !== true) return;
+    }
+
+    function finishClose() {
+        body.hidden = true;
+        tile.append(body);
+        overlay.remove();
+
+        tile.classList.remove('is-active');
+        button.setAttribute('aria-expanded', 'false');
+        button.querySelector('.core-arrow').textContent = '↗';
+
+        coreOpen = null;
+    }
+
+    if (immediate === true) {
+        finishClose();
+        return;
+    }
+
+    overlay.classList.add('is-closing');
     tile.classList.remove('is-active');
-    button.setAttribute('aria-expanded', 'false');
-    button.querySelector('.core-arrow').textContent = '↗';
-    coreOpen = null;
+
+    overlay.addEventListener('animationend', event => {
+        if (
+            event.target === overlay &&
+            event.animationName === 'core-exit'
+        ) {
+            finishClose();
+        }
+    }, { once: true });
 }
 coreTiles.forEach((tile, index) => {
     const button = tile.querySelector('.fold-toggle');
@@ -29,7 +56,13 @@ coreTiles.forEach((tile, index) => {
     button.addEventListener('click', event => {
         event.stopImmediatePropagation();
         const same = coreOpen?.tile === tile;
-        closeCore();
+
+        if (same) {
+            closeCore();
+            return;
+        }
+        
+        closeCore(true);
         if (same) return;
         const overlay = document.createElement('div');
         overlay.className = 'core-float';
