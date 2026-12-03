@@ -116,7 +116,7 @@ coreTiles.forEach((tile, index) => {
 
         meta.textContent = index === 5
             ? '06 / CHARACTER REGISTRY'
-            : '⌬ MODULE / ACTIVE';
+            : '07 MODULE / ACTIVE';
 
         const title = document.createElement('h3');
         title.textContent = label;
