@@ -315,11 +315,15 @@ html[data-theme] #clearAll.clear-btn:hover {
 }
 
 #brandType[data-type="boutique"] {
-    color: var(--red);
+    color: var(--red) !important;
 }
 
 #brandType[data-type="standard"] {
-    color: var(--text);
+    color: #FCEE0A !important;
+}
+
+html[data-theme="light"] #brandType[data-type="standard"] {
+    color: #A38B00 !important;
 }
 
 #studio #boutiqueSearch,
@@ -426,7 +430,7 @@ html[data-theme="light"] #studio button.result-copy-text.result-copied {
 /* Registry type controls and angular deactivation buttons. */
 #brandType[data-type="shop"],
 #studio .boutique-row-actions [data-type="shop"] {
-    color: var(--cyan);
+    color: #40D6EF !important;
 }
 
 #studio .boutique-row-actions [data-type="boutique"] {
