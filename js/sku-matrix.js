@@ -14,11 +14,21 @@
     }
     function parse(raw) {
         const seen = new Set();
-        return raw.split(/\r?\n/).map((line, index) => ({ sku: line.replace(/"/g, '').trim(), index }))
-            .filter(row => row.sku).map(row => {
-                row.duplicate = seen.has(row.sku);
-                seen.add(row.sku);
-                return row;
+
+        return raw
+            .replace(/"/g, '')
+            .split(/[\s,;]+/)
+            .filter(Boolean)
+            .map((sku, index) => {
+                const duplicate = seen.has(sku);
+
+                seen.add(sku);
+
+                return {
+                    sku,
+                    index,
+                    duplicate
+                };
             });
     }
     for (const config of configs) {
@@ -34,7 +44,7 @@
             <div class="sku-layout">
                 <div class="sku-source">
                     <label>EXPORT FILE NAME / .xlsx<input type="text" data-name placeholder="Product_${config.id === 'slide' ? 'Slide' : 'List'}"></label>
-                    <label>SOURCE INPUT / SKU<textarea data-source placeholder="Paste one SKU per line..."></textarea></label>
+                    <label>SOURCE INPUT / SKU<textarea data-source placeholder="Paste SKU here"></textarea></label>
                     <div class="sku-actions"><button data-limit></button><button data-clear>Clear All</button></div>
                     <small>AUTO CLEAN · AUTO TRIM · ORIGINAL ORDER</small>
                 </div>
@@ -79,9 +89,11 @@
                     button.textContent = '⌬ PURGE';
                     button.className = 'sku-purge';
                     button.onclick = () => window.nexusPurge({ source: 'SKU_MATRIX', name: row.sku, detail: config.title + ' / ROW ' + (i + 1), duplicate: true, action: () => {
-                        const lines = state.raw.split(/\r?\n/);
-                        lines.splice(row.index, 1);
-                        state.raw = lines.join('\n');
+                        const items = parse(state.raw);
+                        items.splice(row.index, 1);
+                        state.raw = items
+                            .map(item => item.sku)
+                            .join('\n');
                         el('source').value = state.raw;
                         persist();
                         render();
