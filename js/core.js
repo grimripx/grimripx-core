@@ -66,7 +66,8 @@ coreTiles.forEach((tile, index) => {
         '☰',
         '⌬',
         'Äa',
-        '↔'
+        '↔',
+        '◇'
     ];
 
     const number = String(index + 1).padStart(2, '0');
@@ -329,3 +330,81 @@ document.querySelectorAll('[data-tab]').forEach(button => {
         closeCore(true);
     });
 });
+
+
+/* Boutique registry: only explicitly added brands are Boutique. */
+const boutiqueStorageKey = 'grimripx.core.boutiques.v1';
+const boutiqueBrands = [];
+const boutiqueKey = value => normalizeCharacter(value).replace(/[^a-z0-9]/g, '');
+
+try {
+    const saved = JSON.parse(localStorage.getItem(boutiqueStorageKey) || '[]');
+    if (Array.isArray(saved)) {
+        saved.forEach(value => {
+            if (typeof value === 'string' && boutiqueKey(value) && !boutiqueBrands.some(brand => boutiqueKey(brand) === boutiqueKey(value))) {
+                boutiqueBrands.push(value);
+            }
+        });
+    }
+} catch (error) {
+    console.warn('Boutique registry could not be loaded.', error);
+}
+
+function updateBrandType() {
+    const value = $('brand').value.trim();
+    const indicator = $('brandType');
+    const isBoutique = boutiqueBrands.some(brand => boutiqueKey(brand) === boutiqueKey(value));
+    indicator.textContent = value ? (isBoutique ? 'BOUTIQUE' : 'STANDARD') : '';
+    indicator.dataset.type = value ? (isBoutique ? 'boutique' : 'standard') : '';
+}
+
+function renderBoutiques() {
+    const query = boutiqueKey($('boutiqueSearch').value);
+    const rows = $('boutiqueRows');
+    rows.replaceChildren();
+    boutiqueBrands.filter(brand => boutiqueKey(brand).includes(query)).forEach(brand => {
+        const row = rows.insertRow();
+        row.insertCell().textContent = brand;
+        row.insertCell().textContent = 'BOUTIQUE';
+    });
+    if (!rows.children.length) {
+        const cell = rows.insertRow().insertCell();
+        cell.colSpan = 2;
+        cell.textContent = query ? 'No matching brands' : 'No boutique brands added yet';
+    }
+}
+
+function addBoutique() {
+    const input = $('boutiqueNew');
+    const value = input.value.trim().toUpperCase();
+    const key = boutiqueKey(value);
+    if (!key) return;
+    if (boutiqueBrands.some(brand => boutiqueKey(brand) === key)) {
+        $('boutiqueMessage').textContent = 'Brand already exists';
+        return;
+    }
+    boutiqueBrands.push(value);
+    try {
+        localStorage.setItem(boutiqueStorageKey, JSON.stringify(boutiqueBrands));
+        $('boutiqueMessage').textContent = 'Brand added';
+    } catch (error) {
+        $('boutiqueMessage').textContent = 'Added for this session; unable to save';
+    }
+    input.value = '';
+    $('boutiqueSearch').value = '';
+    renderBoutiques();
+    updateBrandType();
+}
+
+$('boutiqueSearch').addEventListener('input', renderBoutiques);
+$('boutiqueAdd').addEventListener('click', addBoutique);
+$('boutiqueNew').addEventListener('keydown', event => {
+    if (event.key === 'Enter') {
+        event.preventDefault();
+        addBoutique();
+    }
+});
+$('brand').addEventListener('input', updateBrandType);
+$('clear').addEventListener('click', updateBrandType);
+renderBoutiques();
+updateBrandType();

@@ -3,90 +3,179 @@ const months = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', '
 let exts = { hero: 'jpg', gwp: 'png' }, allPaths = [], allLinks = [];
 let timer;
 function toast(t) { $('toast').textContent = t; $('toast').style.display = 'block'; clearTimeout(timer); timer = setTimeout(() => $('toast').style.display = 'none', 1600); }
-async function copy(t) { if (!t)
-    return; const source = document.activeElement; try {
-    await navigator.clipboard.writeText(t);
-}
-catch {
-    const a = document.createElement('textarea');
-    a.value = t;
-    document.body.append(a);
-    a.select();
-    const ok = document.execCommand('copy');
-    a.remove();
-    if (!ok) {
-        toast('Copy failed');
+async function copy(t) {
+    if (!t)
         return;
+    const source = document.activeElement;
+    try {
+        await navigator.clipboard.writeText(t);
     }
-} toast('Copied ✓'); if (source instanceof HTMLButtonElement && /copy/i.test(source.textContent)) {
-    const original = source.dataset.originalCopy || source.textContent;
-    source.dataset.originalCopy = original;
-    source.textContent = 'Copied!';
-    source.classList.add('copied');
-    clearTimeout(source.copyTimer);
-    source.copyTimer = setTimeout(() => { source.textContent = original; source.classList.remove('copied'); }, 1000);
-} }
-function el(tag, text, cls) { const e = document.createElement(tag); if (text !== undefined)
-    e.textContent = text; if (cls)
-    e.className = cls; return e; }
+    catch {
+        const a = document.createElement('textarea');
+        a.value = t;
+        document.body.append(a);
+        a.select();
+        const ok = document.execCommand('copy');
+        a.remove();
+        if (!ok) {
+            toast('Copy failed');
+            return false;
+        }
+    }
+    toast('Copied ✓');
+    if (source instanceof HTMLButtonElement && /copy/i.test(source.textContent)) {
+        const original = source.dataset.originalCopy || source.textContent;
+        source.dataset.originalCopy = original;
+        source.textContent = 'Copied!';
+        source.classList.add('copied');
+        clearTimeout(source.copyTimer);
+        source.copyTimer = setTimeout(() => { source.textContent = original; source.classList.remove('copied'); }, 1000);
+    }
+    return true;
+}
+function el(tag, text, cls) {
+    const e = document.createElement(tag);
+    if (text !== undefined)
+        e.textContent = text;
+    if (cls)
+        e.className = cls;
+    return e;
+}
 function btn(t) { const b = el('button', 'Copy', 'copy'); b.onclick = () => copy(t); return b; }
-function cell(t) { const d = el('div', undefined, 'cell'); d.append(el('span', t, 'value')); if (t && !t.includes('START - END'))
-    d.append(btn(t)); return d; }
-function ref(parent, t, desc) { const d = el('div', undefined, 'ref'); const s = el('div'); if (desc)
-    s.append(el('small', desc), el('div', t));
-else
-    s.textContent = t; d.append(s, btn(t)); parent.append(d); }
-function date(v) { if (!v)
-    return null; const [y, m, d] = v.split('-').map(Number); return { y, m, d }; }
-function range(short = false) { const a = date($('start').value), b = date($('end').value); if (!a || !b || $('start').value > $('end').value)
-    return ''; return `${a.d}${short ? '' : ' ' + months[a.m - 1]}${a.y !== b.y ? ' ' + a.y : ''} - ${b.d} ${months[b.m - 1]} ${b.y}`; }
-function renderTitles() { const r = range(), s = range(true), brand = $('brand').value, suffix = brand ? ' ' + brand : '', plain = '[CAMPAIGN]' + suffix, dated = '[CAMPAIGN ' + (r || 'START - END') + ']' + suffix, short = '[CAMPAIGN ' + (s || 'START - END') + ']' + suffix; const join = (p, n) => p ? p + ' - ' + n : ''; const rows = []; const add = (n, a, b = '', c = '') => rows.push([n, a, b, c]); add('Banner', join(dated, 'Banner'), join(plain, 'Banner')); for (const n of ['Brand Coupons', 'Mega Code 1', 'Mega Code 2', 'Platform Coupon 1', 'Platform Coupon 2'])
-    add(n, join(plain, n) + ' — (' + (r || 'START - END') + ')', join(n === 'Brand Coupons' ? dated : plain, n), n === 'Brand Coupons' ? '' : join(dated, n)); add('GWP', join(dated, 'GWP')); const sku = $('skuName').value.trim(); const outputs = $('skuOutputs'), defaults = $('skuDefaults'); outputs.replaceChildren(); defaults.replaceChildren(); ref(outputs, join(dated, 'SKU_' + sku )); ref(outputs, join(dated, 'Product List')); ref(outputs, join(dated, 'SKU Chips_' + sku)); for (const n of ['New Drops', 'Bestseller', 'SHOP'])
-    ref(defaults, n === 'SHOP' ? '[SHOP]' + suffix : join('[BRAND]' + suffix, n)); const coupons = $('couponOutputs'); coupons.replaceChildren(); for (const n of ['Mega Code 1', 'Mega Code 2', 'Platform Coupon 1', 'Platform Coupon 2', 'Brand Coupons'])
-    ref(coupons, '[CAMPAIGN] - ' + n + ' — (' + (r || 'START - END') + ')'); for (const n of ['Product List', 'Brand Logo', 'Category Navigation', 'Shop By Collection', 'Bundle Set', 'Strip', 'Content Block', 'Calendar'])
-    add(n, join(dated, n), n === 'Brand Logo' ? join(plain, n) : n === 'Category Navigation' ? join(plain, n + '_') : n === 'Bundle Set' ? 'Not often' : n === 'Calendar' ? 'For New & Trending' : ''); add('Partnership', join(plain, 'Partnership'), '[GLOBAL] Partnership Promotion', join(dated, 'Partnership')); add('Strip Banner The1', join(plain, 'Strip Banner The1'), '[GLOBAL] Strip Banner The1 Redemption', join(dated, 'Strip Banner The1')); add('NO CAMPAIGN', '[XXX]' + suffix + ' - '); add('SKU Chips', join(dated, 'SKU Chips_Special Price Sets')); for (const [index, id] of [[1, 'titles'], [2, 'titlesInfo'], [3, 'titlesContent']]) {
-    const body = $(id);
-    body.replaceChildren();
-    for (const row of rows) {
-        if (index === 1 && ['Brand Coupons', 'Mega Code 1', 'Mega Code 2', 'Platform Coupon 1', 'Platform Coupon 2', 'Product List', 'SKU Chips'].includes(row[0]))
-            continue;
-        const tr = el('tr'), td = el('td'), out = el('td');
-        td.textContent = row[0];
-        if (/Mega|NO CAMPAIGN/.test(row[0]))
-            td.style.color = 'var(--red)';
-        if (/Platform/.test(row[0]))
-            td.style.color = 'var(--cyan)';
-        const value = row[index];
-        const d = el('div', undefined, 'cell');
-        d.append(el('span', value, 'value'));
-        if (value)
-            d.append(btn(value));
-        out.append(d);
-        tr.append(td, out);
-        body.append(tr);
+function cell(t) {
+    const d = el('div', undefined, 'cell');
+    d.append(el('span', t, 'value'));
+    if (t && !t.includes('START - END'))
+        d.append(btn(t));
+    return d;
+}
+function ref(parent, t, desc) {
+    const d = el('div', undefined, 'ref');
+    const s = el('div');
+    if (desc)
+        s.append(el('small', desc), el('div', t));
+    else
+        s.textContent = t;
+    d.append(s, btn(t));
+    parent.append(d);
+}
+/* Click-to-copy is limited to the Campaign Studio result areas. */
+function copyableResult(text) {
+    const control = el('button', text, 'result-copy-text');
+    control.type = 'button';
+    control.setAttribute('aria-label', 'Copy ' + text);
+    control.onclick = async () => {
+        if (await copy(text) === false)
+            return;
+        control.textContent = 'Copied!';
+        control.classList.add('result-copied');
+        clearTimeout(control.resultTimer);
+        control.resultTimer = setTimeout(() => {
+            control.textContent = text;
+            control.classList.remove('result-copied');
+        }, 900);
+    };
+    return control;
+}
+function campaignRef(parent, text) {
+    const row = el('div', undefined, 'ref');
+    row.append(copyableResult(text));
+    parent.append(row);
+}
+function date(v) {
+    if (!v)
+        return null;
+    const [y, m, d] = v.split('-').map(Number);
+    return { y, m, d };
+}
+function range(short = false) {
+    const a = date($('start').value), b = date($('end').value);
+    if (!a || !b || $('start').value > $('end').value)
+        return '';
+    return `${a.d}${short ? '' : ' ' + months[a.m - 1]}${a.y !== b.y ? ' ' + a.y : ''} - ${b.d} ${months[b.m - 1]} ${b.y}`;
+}
+function renderTitles() {
+    const r = range(), s = range(true), brand = $('brand').value, suffix = brand ? ' ' + brand : '', plain = '[CAMPAIGN]' + suffix, dated = '[CAMPAIGN ' + (r || 'START - END') + ']' + suffix, short = '[CAMPAIGN ' + (s || 'START - END') + ']' + suffix;
+    const join = (p, n) => p ? p + ' - ' + n : '';
+    const rows = [];
+    const add = (n, a, b = '', c = '') => rows.push([n, a, b, c]);
+    add('Banner', join(dated, 'Banner'), join(plain, 'Banner'));
+    for (const n of ['Brand Coupons', 'Mega Code 1', 'Mega Code 2', 'Platform Coupon 1', 'Platform Coupon 2'])
+        add(n, join(plain, n) + ' — (' + (r || 'START - END') + ')', join(n === 'Brand Coupons' ? dated : plain, n), n === 'Brand Coupons' ? '' : join(dated, n));
+    add('GWP', join(dated, 'GWP'));
+    const sku = $('skuName').value.trim();
+    const outputs = $('skuOutputs'), defaults = $('skuDefaults');
+    outputs.replaceChildren();
+    defaults.replaceChildren();
+    campaignRef(outputs, join(dated, 'SKU_' + sku));
+    campaignRef(outputs, join(dated, 'Product List'));
+    campaignRef(outputs, join(dated, 'SKU Chips_' + sku));
+    for (const n of ['New Drops', 'Bestseller', 'SHOP'])
+        ref(defaults, n === 'SHOP' ? '[SHOP]' + suffix : join('[BRAND]' + suffix, n));
+    const coupons = $('couponOutputs');
+    coupons.replaceChildren();
+    for (const n of ['Mega Code 1', 'Mega Code 2', 'Platform Coupon 1', 'Platform Coupon 2', 'Brand Coupons'])
+        campaignRef(coupons, '[CAMPAIGN] - ' + n + ' — (' + (r || 'START - END') + ')');
+    for (const n of ['Product List', 'Brand Logo', 'Category Navigation', 'Shop By Collection', 'Bundle Set', 'Strip', 'Content Block', 'Calendar'])
+        add(n, join(dated, n), n === 'Brand Logo' ? join(plain, n) : n === 'Category Navigation' ? join(plain, n + '_') : n === 'Bundle Set' ? 'Not often' : n === 'Calendar' ? 'For New & Trending' : '');
+    add('Partnership', join(plain, 'Partnership'), '[GLOBAL] Partnership Promotion', join(dated, 'Partnership'));
+    add('Strip Banner The1', join(plain, 'Strip Banner The1'), '[GLOBAL] Strip Banner The1 Redemption', join(dated, 'Strip Banner The1'));
+    add('NO CAMPAIGN', '[XXX]' + suffix + ' - ');
+    add('SKU Chips', join(dated, 'SKU Chips_Special Price Sets'));
+    for (const [index, id] of [[1, 'titles'], [2, 'titlesInfo'], [3, 'titlesContent']]) {
+        const body = $(id);
+        body.replaceChildren();
+        for (const row of rows) {
+            if (index === 2 && ['Partnership', 'Strip Banner The1'].includes(row[0]))
+                continue;
+            if (index === 1 && ['Brand Coupons', 'Mega Code 1', 'Mega Code 2', 'Platform Coupon 1', 'Platform Coupon 2', 'Product List', 'SKU Chips'].includes(row[0]))
+                continue;
+            const tr = el('tr'), td = el('td'), out = el('td');
+            td.textContent = row[0];
+            if (/Mega|NO CAMPAIGN/.test(row[0]))
+                td.style.color = 'var(--red)';
+            if (/Platform/.test(row[0]))
+                td.style.color = 'var(--cyan)';
+            const value = row[index];
+            const d = el('div', undefined, 'cell');
+            if (index === 1 && value) {
+                d.append(copyableResult(value));
+            }
+            else {
+                d.append(el('span', value, 'value'));
+                if (value)
+                    d.append(btn(value));
+            }
+            out.append(d);
+            tr.append(td, out);
+            body.append(tr);
+        }
     }
-} $('dateHint').textContent = $('start').value && $('end').value && !r ? 'End date must not precede start date' : ''; }
+    $('dateHint').textContent = $('start').value && $('end').value && !r ? 'End date must not precede start date' : '';
+}
 $('skuName').oninput = renderTitles;
-$('brand').oninput = () => { $('brand').value = $('brand').value.replace(/[^a-zA-Z]/g, '').toUpperCase(); renderTitles(); };
+$('brand').oninput = () => { $('brand').value = $('brand').value.toUpperCase(); renderTitles(); };
 $('copyBrand').onclick = () => copy($('brand').value);
 for (const id of ['start', 'end'])
     $(id).oninput = renderTitles;
-function updateLinks() { for (const id of ['url', 'deep']) {
-    $(id).value = $(id).value.replace(/[\s'",]/g, '');
-    const raw = $(id).value;
-    let result = '';
-    if (raw) {
-        if (id === 'url') {
-            const base = raw.split('#')[0];
-            result = base ? base + '#productlist' : '';
+function updateLinks() {
+    for (const id of ['url', 'deep']) {
+        $(id).value = $(id).value.replace(/[\s'",]/g, '');
+        const raw = $(id).value;
+        let result = '';
+        if (raw) {
+            if (id === 'url') {
+                const base = raw.split('#')[0];
+                result = base ? base + '#productlist' : '';
+            }
+            else {
+                let base = raw.replace(/([?&])ignore_cms=true(?=&|#|$)/gi, (m, sep, offset, src) => sep === '?' && src[offset + m.length] === '&' ? '?' : '').replace(/\?&/g, '?').replace(/[?&]+$/, '');
+                result = base ? base + '&ignore_cms=true' : '';
+            }
         }
-        else {
-            let base = raw.replace(/([?&])ignore_cms=true(?=&|#|$)/gi, (m, sep, offset, src) => sep === '?' && src[offset + m.length] === '&' ? '?' : '').replace(/\?&/g, '?').replace(/[?&]+$/, '');
-            result = base ? base + '&ignore_cms=true' : '';
-        }
+        $(id + 'Result').value = result;
     }
-    $(id + 'Result').value = result;
-} }
+}
 for (const id of ['url', 'deep'])
     $(id).addEventListener('input', updateLinks);
 updateLinks();
@@ -103,6 +192,10 @@ for (const [c, n] of [['#ECC3B2', 'Label'], ['#746661', 'Gift'], ['#000000', 'Sh
 }
 for (const n of ['mega 1', 'mega 2', 'pf 1', 'pf 2', 'partnership', 'strip banner'])
     ref($('templates'), '[ter] template - ' + n);
+
+// Global templates moved from Template / Info.
+ref($('templates'), '[GLOBAL] Partnership Promotion');
+ref($('templates'), '[GLOBAL] Strip Banner The1 Redemption');
 for (const [g, items] of [['CAMPAIGN', ['View all', 'ดูทั้งหมด']], ['GWP Title', ['รับของขวัญเมื่อช้อป', 'Gift with Purchase', 'Coupons', 'คูปอง', 'Mega Code']], ['Content Block', ['Explore More', 'ดูเพิ่มเติม']], ['Product Carousel', ['View all', 'ดูทั้งหมด']], ['Brand Coupons', ['Brand Coupons', 'แบรนด์คูปอง']], ['L1', ['SHOP NOW', 'ช้อปเลย']], ['Partnership Title', ['โปรโมชั่นบัตรเครดิต', 'Credit Card Promotion']], ['Bundle set', ['ซื้อชิ้นที่ 2 ในราคาพิเศษ', 'Get the Second Item special price']]]) {
     $('wording').append(el('div', g, 'group'));
     items.forEach(t => ref($('wording'), t));
@@ -113,52 +206,96 @@ months.forEach((m, i) => { const v = String(i + 1).padStart(2, '0') + m.toLowerC
 $('month').value = '12dec';
 const host = 'https://assets.central.co.th';
 function cleanName(v) { return v.replace(/[^a-zA-Z0-9_.-]/g, '').replace(/\.(jpg|jpeg|png|gif|mp4)$/i, ''); }
-function extButtons(k) { const p = $(k + 'Ext'); p.replaceChildren(); $(k).dataset.ext = exts[k]; for (const x of ['jpg', 'png', 'gif', 'mp4']) {
-    const b = el('button', '.' + x, exts[k] === x ? 'active' : '');
-    b.dataset.ext = x;
-    b.setAttribute('aria-pressed', String(exts[k] === x));
-    b.onclick = () => { exts[k] = x; extButtons(k); renderAssets(); };
-    p.append(b);
-} }
-function renderAssets() { const base = '/file-assets/assets/CMS/campaign/' + $('year').value + '/' + $('month').value + '/'; $('base').textContent = base; const hero = cleanName($('hero').value), gwp = cleanName($('gwp').value); $('heroResult').replaceChildren(); if (hero) {
-    const p = base + hero + '.' + exts.hero;
-    ref($('heroResult'), p, 'Result Path');
-    ref($('heroResult'), host + p, 'Full link');
-} const pair = $('lang').value === 'auto' && /(^|[_-])(th|en)(?=[_-]|$)/i.test(gwp); const prefix = gwp.replace(/\d+$/, ''); const n = Math.max(1, Math.min(24, Math.floor(Number($('count').value) || 1))); const headings = pair ? ['No.', 'TH Path', 'EN Path', 'TH Full URL', 'EN Full URL'] : ['No.', 'Result Path', 'Full URL']; const tr = el('tr'); headings.forEach(t => tr.append(el('th', t))); $('gwpHead').replaceChildren(tr); $('gwpRows').replaceChildren(); allPaths = []; allLinks = []; if (!prefix)
-    return; for (let i = 1; i <= n; i++) {
-    const make = p => base + p + i + '.' + exts.gwp;
-    const paths = pair ? ['th', 'en'].map(l => make(prefix.replace(/(^|[_-])(th|en)(?=[_-]|$)/i, (_, sep) => sep + l))) : [make(prefix)];
-    const links = paths.map(p => host + p);
-    allPaths.push(paths.join('\t'));
-    allLinks.push(links.join('\t'));
-    const row = el('tr');
-    row.append(el('td', i));
-    for (const v of [...paths, ...links]) {
-        const td = el('td');
-        td.append(cell(v));
-        row.append(td);
+function extButtons(k) {
+    const p = $(k + 'Ext');
+    p.replaceChildren();
+    $(k).dataset.ext = exts[k];
+    for (const x of ['jpg', 'png', 'gif', 'mp4']) {
+        const b = el('button', '.' + x, exts[k] === x ? 'active' : '');
+        b.dataset.ext = x;
+        b.setAttribute('aria-pressed', String(exts[k] === x));
+        b.onclick = () => { exts[k] = x; extButtons(k); renderAssets(); };
+        p.append(b);
     }
-    $('gwpRows').append(row);
-} }
+}
+function renderAssets() {
+    const base = '/file-assets/assets/CMS/campaign/' + $('year').value + '/' + $('month').value + '/';
+    $('base').textContent = base;
+    const hero = cleanName($('hero').value), gwp = cleanName($('gwp').value);
+    $('heroResult').replaceChildren();
+    if (hero) {
+        const p = base + hero + '.' + exts.hero;
+        ref($('heroResult'), p, 'Result Path');
+        ref($('heroResult'), host + p, 'Full link');
+    }
+    const pair = $('lang').value === 'auto' && /(^|[_-])(th|en)(?=[_-]|$)/i.test(gwp);
+    const prefix = gwp.replace(/\d+$/, '');
+    const n = Math.max(1, Math.min(24, Math.floor(Number($('count').value) || 1)));
+    const headings = pair ? ['No.', 'TH Path', 'EN Path', 'TH Full URL', 'EN Full URL'] : ['No.', 'Result Path', 'Full URL'];
+    const tr = el('tr');
+    headings.forEach(t => tr.append(el('th', t)));
+    $('gwpHead').replaceChildren(tr);
+    $('gwpRows').replaceChildren();
+    allPaths = [];
+    allLinks = [];
+    if (!prefix)
+        return;
+    for (let i = 1; i <= n; i++) {
+        const make = p => base + p + i + '.' + exts.gwp;
+        const paths = pair ? ['th', 'en'].map(l => make(prefix.replace(/(^|[_-])(th|en)(?=[_-]|$)/i, (_, sep) => sep + l))) : [make(prefix)];
+        const links = paths.map(p => host + p);
+        allPaths.push(paths.join('\t'));
+        allLinks.push(links.join('\t'));
+        const row = el('tr');
+        row.append(el('td', i));
+        for (const v of [...paths, ...links]) {
+            const td = el('td');
+            td.append(cell(v));
+            row.append(td);
+        }
+        $('gwpRows').append(row);
+    }
+}
 for (const k of ['hero', 'gwp']) {
     extButtons(k);
-    $(k).oninput = () => { const v = $(k).value.replace(/[^a-zA-Z0-9_.-]/g, ''); const m = v.match(/\.(jpg|jpeg|png|gif|mp4)$/i); if (m) {
-        exts[k] = m[1].toLowerCase() === 'jpeg' ? 'jpg' : m[1].toLowerCase();
-        extButtons(k);
-    } $(k).value = v; renderAssets(); };
+    $(k).oninput = () => {
+        const v = $(k).value.replace(/[^a-zA-Z0-9_.-]/g, '');
+        const m = v.match(/\.(jpg|jpeg|png|gif|mp4)$/i);
+        if (m) {
+            exts[k] = m[1].toLowerCase() === 'jpeg' ? 'jpg' : m[1].toLowerCase();
+            extButtons(k);
+        }
+        $(k).value = v;
+        renderAssets();
+    };
 }
-$('gwp').addEventListener('paste', e => { e.preventDefault(); const v = e.clipboardData.getData('text').replace(/[^a-zA-Z0-9_.-]/g, ''); const m = v.match(/\.(jpg|jpeg|png|gif|mp4)$/i); if (m) {
-    exts.gwp = m[1].toLowerCase() === 'jpeg' ? 'jpg' : m[1].toLowerCase();
-    extButtons('gwp');
-} $('gwp').value = cleanName(v).replace(/\d+$/, ''); renderAssets(); });
+$('gwp').addEventListener('paste', e => {
+    e.preventDefault();
+    const v = e.clipboardData.getData('text').replace(/[^a-zA-Z0-9_.-]/g, '');
+    const m = v.match(/\.(jpg|jpeg|png|gif|mp4)$/i);
+    if (m) {
+        exts.gwp = m[1].toLowerCase() === 'jpeg' ? 'jpg' : m[1].toLowerCase();
+        extButtons('gwp');
+    }
+    $('gwp').value = cleanName(v).replace(/\d+$/, '');
+    renderAssets();
+});
 for (const id of ['year', 'month', 'count', 'lang'])
     $(id).oninput = renderAssets;
 $('count').onchange = () => { $('count').value = Math.max(1, Math.min(24, Math.floor(Number($('count').value) || 1))); renderAssets(); };
 $('copyPaths').onclick = () => copy(allPaths.join('\n'));
 $('copyLinks').onclick = () => copy(allLinks.join('\n'));
-$('clear').onclick = () => { $('skuName').value = ''; for (const id of ['brand', 'start', 'end', 'url', 'deep', 'hero', 'gwp'])
-    $(id).value = ''; for (const id of ['start', 'end'])
-    $(id)._flatpickr?.clear(false); $('count').value = 24; updateLinks(); renderTitles(); renderAssets(); };
+$('clear').onclick = () => {
+    $('skuName').value = '';
+    for (const id of ['brand', 'start', 'end', 'url', 'deep', 'hero', 'gwp'])
+        $(id).value = '';
+    for (const id of ['start', 'end'])
+        $(id)._flatpickr?.clear(false);
+    $('count').value = 24;
+    updateLinks();
+    renderTitles();
+    renderAssets();
+};
 const tabNames = ['studio', 'assets', 'mechanic', 'compressor'];
 let activeTab = 'studio';
 const reduce = () => matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -168,21 +305,49 @@ function moveIndicator() { const b = document.querySelector('[data-tab].active')
 window.addEventListener('resize', moveIndicator);
 requestAnimationFrame(moveIndicator);
 let configAnimation;
-function showConfig(show) { const p = $('campaignConfig'); configAnimation?.cancel(); if (show && !p.hidden)
-    return; if (!show && p.hidden)
-    return; p.hidden = false; if (reduce()) {
-    p.hidden = !show;
-    return;
-} const h = p.offsetHeight; const full = { height: h + 'px', opacity: 1, marginBottom: '16px', paddingTop: '22px', paddingBottom: '16px' }; const zero = { height: '0px', opacity: 0, marginBottom: '0px', paddingTop: '0px', paddingBottom: '0px' }; configAnimation = p.animate(show ? [zero, full] : [full, zero], { duration: 240, easing: 'ease-in-out' }); const current = configAnimation; current.onfinish = () => { if (configAnimation === current)
-    p.hidden = !show; }; }
-document.querySelectorAll('[data-tab]').forEach(b => b.onclick = () => { const next = b.dataset.tab; if (next === activeTab)
-    return; const dir = tabNames.indexOf(next) > tabNames.indexOf(activeTab) ? 1 : -1; activeTab = next; for (const t of tabNames)
-    $(t).hidden = t !== next; document.querySelectorAll('[data-tab]').forEach(x => x.classList.toggle('active', x === b)); showConfig(next === 'studio'); moveIndicator(); if (!reduce())
-    $(next).animate([{ opacity: 0, transform: `translateX(${dir * 18}px)` }, { opacity: 1, transform: 'translateX(0)' }], { duration: 260, easing: 'ease-out' }); });
-$('theme').onchange = () => { document.documentElement.dataset.theme = $('theme').value; try {
-    localStorage.setItem('campaign-theme', $('theme').value);
+function showConfig(show) {
+    const p = $('campaignConfig');
+    configAnimation?.cancel();
+    if (show && !p.hidden)
+        return;
+    if (!show && p.hidden)
+        return;
+    p.hidden = false;
+    if (reduce()) {
+        p.hidden = !show;
+        return;
+    }
+    const h = p.offsetHeight;
+    const full = { height: h + 'px', opacity: 1, marginBottom: '16px', paddingTop: '22px', paddingBottom: '16px' };
+    const zero = { height: '0px', opacity: 0, marginBottom: '0px', paddingTop: '0px', paddingBottom: '0px' };
+    configAnimation = p.animate(show ? [zero, full] : [full, zero], { duration: 240, easing: 'ease-in-out' });
+    const current = configAnimation;
+    current.onfinish = () => {
+        if (configAnimation === current)
+            p.hidden = !show;
+    };
 }
-catch { } };
+document.querySelectorAll('[data-tab]').forEach(b => b.onclick = () => {
+    const next = b.dataset.tab;
+    if (next === activeTab)
+        return;
+    const dir = tabNames.indexOf(next) > tabNames.indexOf(activeTab) ? 1 : -1;
+    activeTab = next;
+    for (const t of tabNames)
+        $(t).hidden = t !== next;
+    document.querySelectorAll('[data-tab]').forEach(x => x.classList.toggle('active', x === b));
+    showConfig(next === 'studio');
+    moveIndicator();
+    if (!reduce())
+        $(next).animate([{ opacity: 0, transform: `translateX(${dir * 18}px)` }, { opacity: 1, transform: 'translateX(0)' }], { duration: 260, easing: 'ease-out' });
+});
+$('theme').onchange = () => {
+    document.documentElement.dataset.theme = $('theme').value;
+    try {
+        localStorage.setItem('campaign-theme', $('theme').value);
+    }
+    catch { }
+};
 try {
     let t = localStorage.getItem('campaign-theme');
     if (t === 'dim')
@@ -210,10 +375,12 @@ for (const id of ['start', 'end']) {
     const visible = calendar.altInput;
     visible.setAttribute('aria-label', id === 'start' ? 'Start date' : 'End date');
     visible.addEventListener('dblclick', () => calendar.open());
-    visible.addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === ' ') {
-        e.preventDefault();
-        calendar.open();
-    } });
+    visible.addEventListener('keydown', e => {
+        if (e.key === 'Enter' || e.key === ' ') {
+            e.preventDefault();
+            calendar.open();
+        }
+    });
     const wrap = document.createElement('div');
     wrap.className = 'campaign-calendar-wrap';
     visible.before(wrap);
@@ -230,11 +397,24 @@ for (const b of document.querySelectorAll('.fold-toggle')) {
     const content = $(b.getAttribute('aria-controls'));
     content.classList.add('fold-body');
     let motion;
-    b.addEventListener('click', () => { const open = b.getAttribute('aria-expanded') !== 'true'; const start = content.hidden ? 0 : content.getBoundingClientRect().height; motion?.cancel(); b.setAttribute('aria-expanded', String(open)); content.hidden = false; const end = open ? content.scrollHeight : 0; if (reduce()) {
-        content.hidden = !open;
-        return;
-    } motion = content.animate([{ height: start + 'px', opacity: open ? 0 : 1 }, { height: end + 'px', opacity: open ? 1 : 0 }], { duration: 260, easing: 'ease-in-out' }); const current = motion; current.onfinish = () => { if (motion === current)
-        content.hidden = !open; }; });
+    b.addEventListener('click', () => {
+        const open = b.getAttribute('aria-expanded') !== 'true';
+        const start = content.hidden ? 0 : content.getBoundingClientRect().height;
+        motion?.cancel();
+        b.setAttribute('aria-expanded', String(open));
+        content.hidden = false;
+        const end = open ? content.scrollHeight : 0;
+        if (reduce()) {
+            content.hidden = !open;
+            return;
+        }
+        motion = content.animate([{ height: start + 'px', opacity: open ? 0 : 1 }, { height: end + 'px', opacity: open ? 1 : 0 }], { duration: 260, easing: 'ease-in-out' });
+        const current = motion;
+        current.onfinish = () => {
+            if (motion === current)
+                content.hidden = !open;
+        };
+    });
 }
 for (const id of ['year', 'month', 'lang']) {
     const native = $(id), wrap = el('div', undefined, 'custom-select'), trigger = el('button'), label = el('span'), arrow = el('span', '⌄', 'arrow'), menu = el('div', undefined, 'custom-options');
@@ -248,8 +428,11 @@ for (const id of ['year', 'month', 'lang']) {
     native.hidden = true;
     native.style.display = 'none';
     function open(v) { wrap.classList.toggle('open', v); trigger.setAttribute('aria-expanded', String(v)); menu.inert = !v; }
-    function refresh() { label.textContent = native.selectedOptions[0]?.textContent || ''; for (const b of menu.children)
-        b.setAttribute('aria-selected', String(b.dataset.value === native.value)); }
+    function refresh() {
+        label.textContent = native.selectedOptions[0]?.textContent || '';
+        for (const b of menu.children)
+            b.setAttribute('aria-selected', String(b.dataset.value === native.value));
+    }
     for (const option of native.options) {
         const b = el('button', option.textContent);
         b.type = 'button';
@@ -259,17 +442,22 @@ for (const id of ['year', 'month', 'lang']) {
         menu.append(b);
     }
     trigger.onclick = () => open(!wrap.classList.contains('open'));
-    wrap.addEventListener('keydown', e => { if (e.key === 'Escape') {
-        open(false);
-        trigger.focus();
-    } if (['ArrowDown', 'ArrowUp'].includes(e.key)) {
-        e.preventDefault();
-        open(true);
-        const items = [...menu.children], i = items.indexOf(document.activeElement);
-        items[Math.max(0, Math.min(items.length - 1, i < 0 ? native.selectedIndex : i + (e.key === 'ArrowDown' ? 1 : -1)))].focus();
-    } });
-    document.addEventListener('pointerdown', e => { if (!wrap.contains(e.target))
-        open(false); });
+    wrap.addEventListener('keydown', e => {
+        if (e.key === 'Escape') {
+            open(false);
+            trigger.focus();
+        }
+        if (['ArrowDown', 'ArrowUp'].includes(e.key)) {
+            e.preventDefault();
+            open(true);
+            const items = [...menu.children], i = items.indexOf(document.activeElement);
+            items[Math.max(0, Math.min(items.length - 1, i < 0 ? native.selectedIndex : i + (e.key === 'ArrowDown' ? 1 : -1)))].focus();
+        }
+    });
+    document.addEventListener('pointerdown', e => {
+        if (!wrap.contains(e.target))
+            open(false);
+    });
     native.addEventListener('change', refresh);
     refresh();
     open(false);

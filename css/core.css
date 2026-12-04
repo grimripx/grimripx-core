@@ -294,3 +294,89 @@ html[data-theme] #clearAll.clear-btn:hover {
     border-color: #d90039 !important;
     box-shadow: 0 0 12px rgba(217, 0, 57, .35) !important;
 }
+
+
+/* Campaign Studio: hidden reference module, brand type and boutique registry. */
+#studio .core-tile[hidden] {
+    display: none !important;
+}
+
+#campaignConfig .brand-label-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+}
+
+#brandType {
+    font-weight: 700;
+    font-size: 15px;
+}
+
+#brandType[data-type="boutique"] {
+    color: var(--red);
+}
+
+#brandType[data-type="standard"] {
+    color: var(--text);
+}
+
+#studio #boutiqueSearch,
+#studio #boutiqueNew {
+    min-height: 44px;
+    border-radius: 12px;
+    padding: 10px 12px;
+}
+
+#studio #boutiqueRegistry .fieldline {
+    margin: 12px 0 16px;
+}
+
+#studio #boutiqueRegistry table {
+    width: 100%;
+    table-layout: fixed;
+}
+
+#studio #boutiqueRegistry th {
+    color: var(--red);
+    background: color-mix(in srgb, var(--red) 7%, var(--panel));
+}
+
+#studio #boutiqueRegistry td {
+    overflow-wrap: anywhere;
+}
+
+/* Text itself is the copy control; no separate Copy button. */
+#studio button.result-copy-text {
+    display: block;
+    width: 100%;
+    min-width: 0;
+    height: auto;
+    padding: 8px 4px;
+    border: 0 !important;
+    border-radius: 0;
+    background: transparent !important;
+    box-shadow: none !important;
+    color: var(--text) !important;
+    font: inherit;
+    text-align: left;
+    white-space: normal;
+    overflow-wrap: anywhere;
+    cursor: pointer;
+    transform: none;
+    transition: background .2s ease, color .2s ease;
+}
+
+#studio button.result-copy-text:hover,
+#studio button.result-copy-text:focus-visible {
+    background: color-mix(in srgb, var(--red) 12%, transparent) !important;
+    color: var(--red) !important;
+}
+
+#studio button.result-copy-text.result-copied {
+    color: #16ce91 !important;
+}
+
+html[data-theme="light"] #studio button.result-copy-text.result-copied {
+    color: #00804a !important;
+}
