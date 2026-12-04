@@ -380,3 +380,20 @@ html[data-theme] #clearAll.clear-btn:hover {
 html[data-theme="light"] #studio button.result-copy-text.result-copied {
     color: #00804a !important;
 }
+
+/* Boutique bulk entry: one brand per line. */
+#studio #boutiqueNew {
+    flex: 1;
+    min-width: 0;
+    width: 100%;
+    min-height: 100px;
+    resize: vertical;
+    font: inherit;
+    color: var(--text);
+    background: var(--field, var(--panel));
+    border: 1px solid var(--line);
+}
+
+#studio #boutiqueRegistry .fieldline {
+    align-items: flex-start;
+}

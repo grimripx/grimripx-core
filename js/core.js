@@ -374,22 +374,37 @@ function renderBoutiques() {
     }
 }
 
+/* Add one or many brands, preserving the existing registry. */
 function addBoutique() {
     const input = $('boutiqueNew');
-    const value = input.value.trim().toUpperCase();
-    const key = boutiqueKey(value);
-    if (!key) return;
-    if (boutiqueBrands.some(brand => boutiqueKey(brand) === key)) {
-        $('boutiqueMessage').textContent = 'Brand already exists';
-        return;
+    const values = input.value.split(/\r\n|\n|\r/)
+        .map(value => value.trim().toUpperCase())
+        .filter(value => boutiqueKey(value));
+    const existing = new Set(boutiqueBrands.map(boutiqueKey));
+    let added = 0;
+    let skipped = 0;
+
+    for (const value of values) {
+        const key = boutiqueKey(value);
+        if (existing.has(key)) {
+            skipped++;
+            continue;
+        }
+        existing.add(key);
+        boutiqueBrands.push(value);
+        added++;
     }
-    boutiqueBrands.push(value);
+
+    if (!values.length) return;
+
+    const message = `${added} added · ${skipped} duplicate(s) skipped`;
     try {
         localStorage.setItem(boutiqueStorageKey, JSON.stringify(boutiqueBrands));
-        $('boutiqueMessage').textContent = 'Brand added';
+        $('boutiqueMessage').textContent = message;
     } catch (error) {
-        $('boutiqueMessage').textContent = 'Added for this session; unable to save';
+        $('boutiqueMessage').textContent = message + ' · Unable to save; session only';
     }
+
     input.value = '';
     $('boutiqueSearch').value = '';
     renderBoutiques();
@@ -399,7 +414,7 @@ function addBoutique() {
 $('boutiqueSearch').addEventListener('input', renderBoutiques);
 $('boutiqueAdd').addEventListener('click', addBoutique);
 $('boutiqueNew').addEventListener('keydown', event => {
-    if (event.key === 'Enter') {
+    if (event.key === 'Enter' && !event.isComposing && (event.ctrlKey || event.metaKey)) {
         event.preventDefault();
         addBoutique();
     }
