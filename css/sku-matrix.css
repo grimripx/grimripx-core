@@ -220,7 +220,8 @@ html[data-theme="light"] #nexusDialog.mod-done {
     overflow-wrap: anywhere;
     background: transparent;
     color: var(--text);
-    border: 1px solid transparent;
+    border: 1px solid color-mix(in srgb, var(--accent) 40%, transparent);
+    border-radius: 2px;
     padding: 8px;
     font-weight: 500;
 }
