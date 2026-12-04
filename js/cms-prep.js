@@ -78,9 +78,11 @@
     async function copy(text, b) {
         try {
             await navigator.clipboard.writeText(text);
-            const old = b.textContent;
+            const old = b.dataset.copyLabel || b.textContent;
+            b.dataset.copyLabel = old;
+            clearTimeout(b.copyTimer);
             b.textContent = 'Copied!';
-            setTimeout(() => { b.textContent = old; }, 900);
+            b.copyTimer = setTimeout(() => { b.textContent = old; delete b.dataset.copyLabel; }, 900);
         } catch (error) { message('Copy failed — select the field and press Ctrl+C.'); }
     }
     function imageURL(value) {
@@ -134,6 +136,8 @@
         const inputs = [];
         let enInput, enCopy;
         const copies = [];
+        const smart = [];
+        let enSmart;
         function update() {
             const count = row.data.filter((v, i) => valueOf(v, i)).length;
             tr.classList.toggle('missing', count !== 7);
@@ -142,6 +146,10 @@
             inputs.forEach((input, i) => {
                 if (!input) return;
                 input.readOnly = row.locked;
+                input.hidden = row.locked;
+                copies[i].hidden = row.locked;
+                smart[i].hidden = !row.locked;
+                smart[i].textContent = valueOf(row.data[i], i);
                 input.dataset.empty = String(!valueOf(row.data[i], i));
                 copies[i].disabled = !valueOf(row.data[i], i);
             });
@@ -149,7 +157,7 @@
             lock.disabled = !row.locked && !complete(row);
             remove.disabled = row.locked;
             copyRow.disabled = !complete(row);
-            if (enInput) { enInput.value = enLink(row.data[1]); enCopy.disabled = !enInput.value; }
+            if (enInput) { enInput.value = enLink(row.data[1]); enCopy.disabled = !enInput.value; enInput.hidden = row.locked; enCopy.hidden = row.locked; enSmart.hidden = !row.locked; enSmart.textContent = enInput.value; }
             stats();
             queuePreview();
         }
@@ -166,6 +174,8 @@
             const b = button('Copy', () => copy(valueOf(row.data[i], i), b), 'prep-copy');
             inputs[i] = input;
             copies[i] = b;
+            const smartButton = button(valueOf(value, i), () => copy(valueOf(row.data[i], i), smartButton), 'prep-smart');
+            smart[i] = smartButton;
             let imageTimer;
             input.addEventListener('input', () => {
                 if (row.locked) return;
@@ -188,11 +198,11 @@
             });
             if (group) {
                 const field = node('div', undefined, 'prep-content-field');
-                field.append(node('small', labels[i], 'prep-content-label'), input, b);
+                field.append(node('small', labels[i], 'prep-content-label'), input, b, smartButton);
                 td.append(field);
                 if (!td.parentNode) tr.append(td);
             } else {
-                td.append(input, b);
+                td.append(input, b, smartButton);
                 tr.append(td);
             }
             if (i === 1) {
@@ -203,7 +213,8 @@
                 enInput.placeholder = 'Auto EN link';
                 enInput.setAttribute('aria-label', 'Link EN');
                 enCopy = button('Copy', () => copy(enLink(row.data[1]), enCopy), 'prep-copy');
-                enCell.append(enInput, enCopy);
+                enSmart = button('', () => copy(enLink(row.data[1]), enSmart), 'prep-smart');
+                enCell.append(enInput, enCopy, enSmart);
                 tr.append(enCell);
             }
         });
@@ -221,11 +232,13 @@
             save();
         });
         const copyRow = button('Copy Row', () => copy(output(row).join('\t'), copyRow), 'prep-copy');
-        const remove = button('Remove', () => {
-            if (row.locked || !confirm('Remove this row?')) return;
-            rows = rows.filter(r => r !== row);
-            save();
-            render();
+        const remove = button('⌬ PURGE', () => {
+            if (row.locked) return;
+            window.nexusPurge({ source: 'CMS_DATA_PREP', name: row.brand, detail: row.name + ' / ' + (row.order || '—'), action: () => {
+                rows = rows.filter(r => r !== row);
+                save();
+                render();
+            }});
         });
         actions.append(lock, copyRow, remove);
         action.append(actions);
@@ -269,6 +282,28 @@
         const track = $('prepLive' + b.dataset.liveScroll);
         track.scrollBy({left: Number(b.dataset.direction) * track.clientWidth * .85, behavior: 'smooth'});
     });
+    // Drag the existing preview tracks without changing their image content.
+    for (const lang of ['TH', 'EN']) {
+        const track = $('prepLive' + lang);
+        let drag = null;
+        track.addEventListener('pointerdown', event => {
+            if (event.pointerType === 'touch' || event.button !== 0) return;
+            drag = { x: event.clientX, left: track.scrollLeft };
+            track.setPointerCapture(event.pointerId);
+            track.classList.add('dragging');
+            event.preventDefault();
+        });
+        track.addEventListener('pointermove', event => {
+            if (drag) track.scrollLeft = drag.left - (event.clientX - drag.x);
+        });
+        for (const type of ['pointerup', 'pointercancel', 'lostpointercapture']) {
+            track.addEventListener(type, () => {
+                drag = null;
+                track.classList.remove('dragging');
+            });
+        }
+        track.addEventListener('dragstart', event => event.preventDefault());
+    }
     function render() {
         hideHover();
         const search = $('prepSearch').value.toLowerCase().trim();
@@ -316,7 +351,7 @@
     };
     $('prepClosePreview').onclick = () => $('prepPreview').close();
     const tabs = [...document.querySelectorAll('[data-prep-tab]')];
-    const generator = [...document.querySelectorAll('main > section')].filter(e => e !== panel && e.id !== "campIdPanel");
+    const generator = [...document.querySelectorAll('main > section')].filter(e => e !== panel && e.id !== "campIdPanel" && e.id !== "skuPanel");
     tabs.forEach(tab => tab.onclick = () => {
         const prep = tab.dataset.prepTab === 'prep';
         panel.hidden = !prep;

@@ -10,15 +10,16 @@
 
     <title>Data Nexus</title>
 
-    <link href="../css/mechanic-01.css?v=2.1.5" rel="stylesheet"/>
-    <link href="../css/mechanic-02.css?v=2.1.5" rel="stylesheet"/>
-    <link href="../css/mechanic-03.css?v=2.1.5" rel="stylesheet"/>
-    <link href="../css/mechanic-04.css?v=2.1.5" rel="stylesheet"/>
-    <link href="../css/mechanic-05.css?v=2.1.5" rel="stylesheet"/>
+    <link href="../css/mechanic-01.css?v=2.2.0" rel="stylesheet"/>
+    <link href="../css/mechanic-02.css?v=2.2.0" rel="stylesheet"/>
+    <link href="../css/mechanic-03.css?v=2.2.0" rel="stylesheet"/>
+    <link href="../css/mechanic-04.css?v=2.2.0" rel="stylesheet"/>
+    <link href="../css/mechanic-05.css?v=2.2.0" rel="stylesheet"/>
     <link href="https://fonts.googleapis.com/css2?family=Rajdhani:wght@400;500;600;700&amp;display=swap" rel="stylesheet"/>
-    <link href="../css/mechanic-06.css?v=2.1.5" rel="stylesheet"/>
-    <link href="../css/cms-prep.css?v=2.1.5" rel="stylesheet"/>
-    <link href="../css/camp-id.css?v=2.1.5" rel="stylesheet"/>
+    <link href="../css/mechanic-06.css?v=2.2.0" rel="stylesheet"/>
+    <link href="../css/cms-prep.css?v=2.2.0" rel="stylesheet"/>
+    <link href="../css/camp-id.css?v=2.2.0" rel="stylesheet"/>
+    <link href="../css/sku-matrix.css?v=2.2.0" rel="stylesheet"/>
 </head>
  <body>
   <main>
@@ -32,6 +33,7 @@
     <button aria-pressed="false" id="campIdTab" type="button">
      03 / Campaign ID Extractor
     </button>
+    <button aria-pressed="false" id="skuTab" type="button">04 / SKU Matrix</button>
    </nav>
    <section class="top">
     <div>
@@ -317,8 +319,8 @@ GWP 1" rows="5"></textarea>
       </div>
       <div class="camp-scroll">
        <table>
-        <colgroup><col style="width:10%"><col style="width:49%"><col style="width:19%"><col style="width:22%"></colgroup>
-        <thead><tr><th>NO.</th><th>CAMP</th><th>REGEN</th><th>COPY</th></tr></thead>
+        <colgroup><col style="width:10%"><col style="width:65%"><col style="width:25%"></colgroup>
+        <thead><tr><th>NO.</th><th>CAMP</th><th>REGEN</th></tr></thead>
         <tbody id="campRows"></tbody>
        </table>
       </div>
@@ -326,14 +328,24 @@ GWP 1" rows="5"></textarea>
      </div>
     </div>
    </section>
+   <section hidden id="skuPanel">
+    <h2>⌬ SKU_MATRIX.EXE</h2>
+    <nav class="sku-modes" aria-label="SKU type">
+     <button type="button" data-sku-mode="slide" aria-pressed="true">PRODUCT SLIDE / 25</button>
+     <button type="button" data-sku-mode="list" aria-pressed="false">PRODUCT LIST / 50</button>
+    </nav>
+    <div id="skuWorkspaces"></div>
+   </section>
   </main>
-  <script src="../js/mechanic.js?v=2.1.5">
+  <script src="../js/mechanic.js?v=2.2.0">
   </script>
-  <script src="../js/cms-prep.js?v=2.1.5">
+  <script src="../js/nexus-purge.js?v=2.2.0"></script>
+  <script src="../js/cms-prep.js?v=2.2.0">
   </script>
-  <script src="../js/mechanic-02.js?v=2.1.5">
+  <script src="../js/mechanic-02.js?v=2.2.0">
   </script>
-  <script src="../js/camp-id.js?v=2.1.5">
+  <script src="../js/camp-id.js?v=2.2.0">
   </script>
+  <script src="../js/sku-matrix.js?v=2.2.0"></script>
  </body>
 </html>

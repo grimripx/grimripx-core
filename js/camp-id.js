@@ -8,9 +8,11 @@
     let ids = [];
     async function copyId(value, button) {
         await navigator.clipboard.writeText(value);
-        const label = button.textContent;
+        const label = button.dataset.copyLabel || button.textContent;
+        button.dataset.copyLabel = label;
+        clearTimeout(button.copyTimer);
         button.textContent = 'Copied!';
-        setTimeout(() => button.textContent = label, 900);
+        button.copyTimer = setTimeout(() => { button.textContent = label; delete button.dataset.copyLabel; }, 900);
     }
     function extract() {
         const source = get('campIdSource').value;
@@ -26,11 +28,13 @@
             const row = rows.insertRow();
             [index + 1, line.replace(/"/g, '').replace(/\t/g, ' '), ids[index] || 'NOT FOUND'].forEach(value => row.insertCell().textContent = value);
             row.cells[2].className = ids[index] ? 'camp-found' : 'camp-missing';
-            const button = document.createElement('button');
-            button.textContent = 'Copy';
-            button.disabled = !ids[index];
-            button.onclick = () => copyId(ids[index], button);
-            row.insertCell().append(button);
+            if (ids[index]) {
+                const button = document.createElement('button');
+                button.className = 'camp-smart-copy';
+                button.textContent = ids[index];
+                button.onclick = () => copyId(ids[index], button);
+                row.cells[2].replaceChildren(button);
+            }
         });
     }
     tab.onclick = () => {
@@ -46,5 +50,5 @@
     get('campIdSource').oninput = extract;
     get('campExtract').onclick = extract;
     get('campClear').onclick = () => { get('campIdSource').value = ''; extract(); };
-    get('campCopy').onclick = () => copyId(ids.join('\n'), get('campCopy'));
+    get('campCopy').onclick = () => copyId(ids.filter(Boolean).join('\n'), get('campCopy'));
 })();

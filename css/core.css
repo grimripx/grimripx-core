@@ -315,15 +315,11 @@ html[data-theme] #clearAll.clear-btn:hover {
 }
 
 #brandType[data-type="boutique"] {
-    color: var(--red) !important;
+    color: var(--red);
 }
 
 #brandType[data-type="standard"] {
     color: #FCEE0A !important;
-}
-
-html[data-theme="light"] #brandType[data-type="standard"] {
-    color: #A38B00 !important;
 }
 
 #studio #boutiqueSearch,
@@ -677,4 +673,8 @@ html[data-theme="light"] #registryDialog.mod-done {
     #registryDialog #modProgress span {
         animation-duration: 1ms;
     }
+}
+
+html[data-theme="light"] #brandType[data-type="standard"] {
+    color: #A38B00 !important;
 }

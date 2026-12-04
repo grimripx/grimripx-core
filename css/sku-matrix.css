@@ -1,0 +1,369 @@
+/* CRT modal: native dialog top layer, theme-aware angular HUD. */
+#nexusDialog {
+    --mod-accent: var(--accent);
+    width: min(440px, calc(100vw - 32px));
+    max-width: none;
+    padding: 0;
+    border: 0;
+    background: transparent;
+    color: var(--text);
+    font-family: Rajdhani, sans-serif;
+    overflow: visible;
+}
+
+#nexusDialog::backdrop {
+    background: rgba(0, 0, 0, .65);
+    animation: mod-backdrop-in 180ms ease both;
+}
+
+#nexusDialog .mod-frame {
+    filter: drop-shadow(0 0 9px color-mix(in srgb, var(--mod-accent) 35%, transparent));
+    animation: mod-power-on 260ms cubic-bezier(.16, 1, .3, 1) both;
+}
+
+#nexusDialog.mod-closing .mod-frame {
+    animation: mod-power-off 180ms ease-in both;
+    pointer-events: none;
+}
+
+#nexusDialog.mod-closing::backdrop {
+    animation: mod-backdrop-out 180ms ease both;
+}
+
+#nexusDialog.mod-done {
+    --mod-accent: #52ed9c;
+}
+
+html[data-theme="light"] #nexusDialog.mod-done {
+    --mod-accent: #00804a;
+}
+
+#nexusDialog .mod-shell,
+#nexusDialog .mod-inner {
+    clip-path: polygon(20px 0, 100% 0, 100% calc(100% - 24px), calc(100% - 24px) 100%, 0 100%, 0 20px);
+}
+
+#nexusDialog .mod-shell {
+    padding: 2px;
+    background: var(--mod-accent);
+    margin: 7px 0;
+}
+
+#nexusDialog .mod-inner {
+    padding: 22px;
+    background: var(--bg);
+}
+
+#nexusDialog .mod-meta {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    color: var(--mod-accent);
+    font-size: 12px;
+    font-weight: 700;
+    letter-spacing: 1.4px;
+}
+
+#nexusDialog .mod-line {
+    height: 2px;
+    background: var(--mod-accent);
+    margin: 12px 0 20px;
+}
+
+#nexusDialog h2 {
+    margin: 0;
+    font-size: 28px;
+    letter-spacing: 1px;
+}
+
+#nexusDialog.mod-done h2 {
+    color: var(--mod-accent);
+}
+
+#nexusDialog .mod-brand {
+    margin: 12px 0;
+    color: var(--accent);
+    font-size: 21px;
+    font-weight: 700;
+    overflow-wrap: anywhere;
+}
+
+#nexusDialog #modType {
+    font-size: 13px;
+    color: var(--muted);
+}
+
+#nexusDialog #modType[data-type="shop"] {
+    color: var(--cyan);
+}
+
+#nexusDialog #modType[data-type="boutique"] {
+    color: var(--accent);
+}
+
+#nexusDialog #modDescription {
+    min-height: 42px;
+    color: var(--text);
+    font-size: 15px;
+    line-height: 1.5;
+}
+
+#nexusDialog #modActions {
+    display: flex;
+    gap: 10px;
+    margin-top: 24px;
+}
+
+#nexusDialog #modActions[hidden],
+#nexusDialog #modProgress[hidden] {
+    display: none !important;
+}
+
+#nexusDialog button {
+    font: inherit;
+    font-weight: 700;
+    border-radius: 0;
+    cursor: pointer;
+}
+
+#nexusDialog #modClose {
+    border: 0;
+    background: transparent;
+    color: var(--mod-accent);
+    font-size: 22px;
+    padding: 0 5px;
+    min-width: 0;
+}
+
+#nexusDialog #modActions button {
+    flex: 1;
+    padding: 10px 12px;
+    border: 1px solid var(--accent);
+    background: transparent;
+    color: var(--accent);
+    clip-path: polygon(8px 0, 100% 0, 100% calc(100% - 8px), calc(100% - 8px) 100%, 0 100%, 0 8px);
+    transition: background 150ms ease, color 150ms ease;
+}
+
+#nexusDialog #modActions #modConfirm {
+    background: var(--accent);
+    color: var(--accent-text);
+}
+
+#nexusDialog #modActions button:hover {
+    background: var(--accent);
+    color: var(--bg);
+}
+
+#nexusDialog #modProgress {
+    height: 3px;
+    margin-top: 24px;
+    background: color-mix(in srgb, var(--accent) 20%, transparent);
+    overflow: hidden;
+}
+
+#nexusDialog #modProgress span {
+    display: block;
+    height: 100%;
+    background: var(--accent);
+    animation: mod-progress 650ms linear both;
+}
+
+@keyframes mod-progress {
+    from { width: 0; }
+    to { width: 100%; }
+}
+
+@keyframes mod-power-on {
+    0% { opacity: 0; transform: scale(.72, .008); }
+    30% { opacity: .85; transform: scale(1, .018); }
+    65% { opacity: 1; transform: scale(1, .88); }
+    100% { opacity: 1; transform: scale(1); }
+}
+
+@keyframes mod-power-off {
+    0% { opacity: 1; transform: scale(1); }
+    65% { opacity: .8; transform: scale(1, .015); }
+    100% { opacity: 0; transform: scale(.65, .005); }
+}
+
+@keyframes mod-backdrop-in {
+    from { opacity: 0; }
+    to { opacity: 1; }
+}
+
+@keyframes mod-backdrop-out {
+    from { opacity: 1; }
+    to { opacity: 0; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    #nexusDialog .mod-frame,
+    #nexusDialog.mod-closing .mod-frame,
+    #nexusDialog::backdrop,
+    #nexusDialog.mod-closing::backdrop,
+    #nexusDialog #modProgress span {
+        animation-duration: 1ms;
+    }
+}
+
+
+/* Shared Data Nexus interaction styles. */
+#cmsPrep [hidden], #skuPanel [hidden] {
+    display: none !important;
+}
+#cmsPrep .prep-smart {
+    width: 100%;
+    min-width: 0;
+    text-align: left;
+    white-space: normal;
+    overflow-wrap: anywhere;
+    background: transparent;
+    color: var(--text);
+    border: 1px solid transparent;
+    padding: 8px;
+    font-weight: 500;
+}
+#cmsPrep .prep-smart:hover, #cmsPrep .prep-smart:focus-visible {
+    background: var(--hover);
+    border-color: var(--accent);
+    color: var(--accent);
+}
+#cmsPrep .prep-content-field .prep-smart {
+    grid-column: 1 / -1;
+    grid-row: 2;
+}
+#cmsPrep .prep-live-track {
+    scrollbar-width: none;
+    cursor: grab;
+    user-select: none;
+}
+#cmsPrep .prep-live-track::-webkit-scrollbar {
+    display: none;
+}
+#cmsPrep .prep-live-track.dragging {
+    cursor: grabbing;
+    scroll-behavior: auto;
+}
+#campIdPanel button.camp-smart-copy {
+    color: var(--accent);
+    background: transparent;
+    border: 0;
+    width: 100%;
+    text-align: left;
+    font-weight: 700;
+}
+#campIdPanel button.camp-smart-copy:hover {
+    background: var(--hover);
+}
+#skuPanel .sku-modes, #skuPanel .sku-actions {
+    display: flex;
+    gap: 8px;
+    margin: 12px 0;
+    flex-wrap: wrap;
+}
+#skuPanel .sku-modes button {
+    flex: 1;
+}
+#skuPanel button[aria-pressed="true"], #skuPanel .sku-export {
+    background: var(--accent);
+    color: var(--accent-text);
+}
+#skuPanel .sku-layout {
+    display: grid;
+    grid-template-columns: minmax(0, 2fr) minmax(0, 3fr);
+    gap: 18px;
+}
+#skuPanel .sku-source, #skuPanel .sku-result {
+    min-width: 0;
+}
+#skuPanel input[type="text"], #skuPanel textarea {
+    width: 100%;
+    margin: 8px 0;
+}
+#skuPanel textarea {
+    min-height: 340px;
+    resize: vertical;
+}
+#skuPanel .sku-stats {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 8px;
+}
+#skuPanel .sku-stats div {
+    border: 1px solid var(--border);
+    padding: 10px;
+}
+#skuPanel .sku-stats strong {
+    display: block;
+    font-size: 28px;
+    color: var(--accent);
+}
+#skuPanel .sku-scroll {
+    max-height: 390px;
+    overflow: auto;
+    margin-top: 12px;
+}
+#skuPanel table {
+    min-width: 0;
+    width: 100%;
+    table-layout: fixed;
+}
+#skuPanel th, #skuPanel td {
+    overflow-wrap: anywhere;
+    padding: 8px;
+    border: 1px solid var(--border);
+}
+#skuPanel th {
+    position: sticky;
+    top: 0;
+    background: var(--bg);
+    z-index: 1;
+}
+#skuPanel .sku-dup {
+    color: #e0b900;
+}
+#skuPanel .sku-over {
+    color: #ff4359;
+}
+#skuPanel .sku-ready {
+    color: var(--accent);
+}
+#skuPanel .sku-purge {
+    border-radius: 0;
+    clip-path: polygon(8px 0,100% 0,100% calc(100% - 8px),calc(100% - 8px) 100%,0 100%,0 8px);
+}
+@media (max-width: 800px) {
+    #skuPanel .sku-layout {
+        grid-template-columns: 1fr;
+    }
+    .prep-tabs {
+        flex-wrap: wrap;
+    }
+}
+#nexusDialog #nexusHeading {
+    color: #e0b900;
+    font-size: 28px !important;
+}
+#nexusDialog.mod-done #nexusHeading {
+    color: var(--mod-accent);
+}
+#nexusDialog #nexusDetail {
+    overflow-wrap: anywhere;
+}
+#nexusDialog #modActions button {
+    min-width: 0;
+}
+#cmsPrep .prep-live-track.dragging {
+    scroll-snap-type: none;
+}
+#nexusDialog {
+    margin: auto;
+}
+#nexusDialog .mod-inner {
+    background: var(--glass, var(--bg));
+    background: color-mix(in srgb, var(--bg) 94%, var(--text));
+}
+#cmsPrep .prep-smart:hover, #cmsPrep .prep-smart:focus-visible {
+    color: var(--accent) !important;
+}
