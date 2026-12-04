@@ -368,3 +368,22 @@ html[data-theme="light"] #nexusDialog.mod-done {
 #cmsPrep .prep-smart:hover, #cmsPrep .prep-smart:focus-visible {
     color: var(--accent) !important;
 }
+/* CMS Data Prep - Hide Individual Copy Buttons */
+
+#cmsPrep textarea.prep-field + button.prep-copy {
+    display: none !important;
+}
+
+/* Locked Field Border */
+
+#cmsPrep .prep-smart {
+    border: 1px solid color-mix(in srgb, var(--accent) 40%, transparent);
+    border-radius: 2px;
+}
+
+/* Compact Content Layout */
+
+#cmsPrep .prep-content-field {
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-rows: auto auto;
+}
