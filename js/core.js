@@ -387,7 +387,7 @@ function renderRegistry() {
     const query = brandKey($('boutiqueSearch').value);
     const rows = $('boutiqueRows');
     rows.replaceChildren();
-    for (const item of registry) {
+    for (const item of [...registry].sort((a, b) => a.name.localeCompare(b.name, 'en', { sensitivity: 'base' }))) {
         if (!brandKey(item.name).includes(query) || (registryFilter !== 'ALL' && item.type !== registryFilter)) continue;
         const row = rows.insertRow();
         row.insertCell().textContent = item.name;
