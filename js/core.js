@@ -155,7 +155,7 @@ coreTiles.forEach((tile, index) => {
 /* Close when clicking outside the floating panel */
 
 document.addEventListener('click', event => {
-    if (!coreOpen) return;
+    if (!coreOpen || document.getElementById("registryDialog")?.contains(event.target)) return;
 
     const insideOverlay = coreOpen.overlay.contains(event.target);
     const insideTile = coreOpen.tile.contains(event.target);
@@ -169,7 +169,7 @@ document.addEventListener('click', event => {
 /* Close with Escape */
 
 document.addEventListener('keydown', event => {
-    if (event.key === 'Escape') {
+    if (event.key === 'Escape' && !document.getElementById('registryDialog')?.open) {
         closeCore();
     }
 });
@@ -332,94 +332,250 @@ document.querySelectorAll('[data-tab]').forEach(button => {
 });
 
 
-/* Boutique registry: only explicitly added brands are Boutique. */
-const boutiqueStorageKey = 'grimripx.core.boutiques.v1';
-const boutiqueBrands = [];
-const boutiqueKey = value => normalizeCharacter(value).replace(/[^a-z0-9]/g, '');
+/* Brand registry: migrate existing Boutique data once, then persist both types. */
+const registryKey = 'grimripx.core.brands.v1';
+const legacyRegistryKey = 'grimripx.core.boutiques.v1';
+const registryTypeKey = 'grimripx.core.brand-type.v1';
+const brandKey = value => normalizeCharacter(value).replace(/[^a-z0-9]/g, '');
+const defaultShops = [
+    'POWERBUY', 'SUPERSPORTS', "PET'N ME", 'KIS', 'CENTRAL EDITION',
+    'CENTRAL LIFE AT HOME', 'SUNGLASS HUT', 'CLUB21', 'FIFTHN', 'TOPS'
+];
+let registry = [];
+let activationType = 'BOUTIQUE';
+let registryFilter = 'ALL';
+
+function saveRegistry(next) {
+    localStorage.setItem(registryKey, JSON.stringify(next));
+    registry = next;
+}
 
 try {
-    const saved = JSON.parse(localStorage.getItem(boutiqueStorageKey) || '[]');
-    if (Array.isArray(saved)) {
-        saved.forEach(value => {
-            if (typeof value === 'string' && boutiqueKey(value) && !boutiqueBrands.some(brand => boutiqueKey(brand) === boutiqueKey(value))) {
-                boutiqueBrands.push(value);
+    const stored = localStorage.getItem(registryKey);
+    if (stored !== null) {
+        registry = JSON.parse(stored);
+        if (!Array.isArray(registry)) throw new Error('Invalid registry');
+    } else {
+        const legacy = JSON.parse(localStorage.getItem(legacyRegistryKey) || '[]');
+        const migrated = new Map();
+        for (const name of legacy) {
+            if (typeof name === 'string' && brandKey(name)) {
+                migrated.set(brandKey(name), { name, type: 'BOUTIQUE' });
             }
-        });
+        }
+        // Explicitly supplied Shop names take priority over legacy classification.
+        for (const name of defaultShops) {
+            migrated.set(brandKey(name), { name, type: 'SHOP' });
+        }
+        registry = [...migrated.values()];
+        saveRegistry(registry);
     }
+    activationType = localStorage.getItem(registryTypeKey) === 'SHOP' ? 'SHOP' : 'BOUTIQUE';
 } catch (error) {
-    console.warn('Boutique registry could not be loaded.', error);
+    $('boutiqueMessage').textContent = 'Registry storage unavailable. Check browser storage.';
+    console.warn(error);
 }
 
 function updateBrandType() {
     const value = $('brand').value.trim();
-    const indicator = $('brandType');
-    const isBoutique = boutiqueBrands.some(brand => boutiqueKey(brand) === boutiqueKey(value));
-    indicator.textContent = value ? (isBoutique ? 'BOUTIQUE' : 'STANDARD') : '';
-    indicator.dataset.type = value ? (isBoutique ? 'boutique' : 'standard') : '';
+    const type = registry.find(item => brandKey(item.name) === brandKey(value))?.type || 'STANDARD';
+    $('brandType').textContent = value ? type : '';
+    $('brandType').dataset.type = value ? type.toLowerCase() : '';
 }
 
-function renderBoutiques() {
-    const query = boutiqueKey($('boutiqueSearch').value);
+function renderRegistry() {
+    const query = brandKey($('boutiqueSearch').value);
     const rows = $('boutiqueRows');
     rows.replaceChildren();
-    boutiqueBrands.filter(brand => boutiqueKey(brand).includes(query)).forEach(brand => {
+    for (const item of registry) {
+        if (!brandKey(item.name).includes(query) || (registryFilter !== 'ALL' && item.type !== registryFilter)) continue;
         const row = rows.insertRow();
-        row.insertCell().textContent = brand;
-        row.insertCell().textContent = 'BOUTIQUE';
-    });
+        row.insertCell().textContent = item.name;
+        const actions = document.createElement('div');
+        actions.className = 'boutique-row-actions';
+        const status = document.createElement('span');
+        status.dataset.type = item.type.toLowerCase();
+        status.textContent = item.type;
+        const button = document.createElement('button');
+        button.type = 'button';
+        button.className = 'boutique-delete';
+        button.textContent = '⌬ DEACTIVE';
+        button.setAttribute('aria-label', `Deactivate ${item.name}`);
+        button.addEventListener('click', () => openRegistryDialog(item));
+        actions.append(status, button);
+        row.insertCell().append(actions);
+    }
     if (!rows.children.length) {
         const cell = rows.insertRow().insertCell();
         cell.colSpan = 2;
-        cell.textContent = query ? 'No matching brands' : 'No boutique brands added yet';
+        cell.textContent = 'No matching MODs';
     }
+    $('registryCount').textContent = `TOTAL ${registry.length} · BOUTIQUE ${registry.filter(item => item.type === 'BOUTIQUE').length} · SHOP ${registry.filter(item => item.type === 'SHOP').length}`;
 }
 
-/* Add one or many brands, preserving the existing registry. */
-function addBoutique() {
+function activateBrands() {
     const input = $('boutiqueNew');
-    const values = input.value.split(/\r\n|\n|\r/)
-        .map(value => value.trim().toUpperCase())
-        .filter(value => boutiqueKey(value));
-    const existing = new Set(boutiqueBrands.map(boutiqueKey));
+    const values = input.value.split(/\r\n|\n|\r/).map(value => value.trim().toUpperCase()).filter(brandKey);
+    if (!values.length) return;
+    const next = [...registry];
+    const existing = new Set(next.map(item => brandKey(item.name)));
     let added = 0;
-    let skipped = 0;
-
-    for (const value of values) {
-        const key = boutiqueKey(value);
-        if (existing.has(key)) {
-            skipped++;
-            continue;
-        }
+    for (const name of values) {
+        const key = brandKey(name);
+        if (existing.has(key)) continue;
         existing.add(key);
-        boutiqueBrands.push(value);
+        next.push({ name, type: activationType });
         added++;
     }
-
-    if (!values.length) return;
-
-    const message = `${added} added · ${skipped} duplicate(s) skipped`;
     try {
-        localStorage.setItem(boutiqueStorageKey, JSON.stringify(boutiqueBrands));
-        $('boutiqueMessage').textContent = message;
+        saveRegistry(next);
+        $('boutiqueMessage').textContent = `${added} MOD ACTIVATED · ${values.length - added} duplicate(s) skipped`;
+        input.value = '';
+        $('boutiqueSearch').value = '';
+        renderRegistry();
+        updateBrandType();
     } catch (error) {
-        $('boutiqueMessage').textContent = message + ' · Unable to save; session only';
+        $('boutiqueMessage').textContent = 'Activation failed · Unable to save registry';
     }
-
-    input.value = '';
-    $('boutiqueSearch').value = '';
-    renderBoutiques();
-    updateBrandType();
 }
 
-$('boutiqueSearch').addEventListener('input', renderBoutiques);
-$('boutiqueAdd').addEventListener('click', addBoutique);
+function selectRegistryControl(id, value) {
+    $(id).querySelectorAll('button').forEach(button => {
+        button.setAttribute('aria-pressed', String(button.dataset.type === value));
+    });
+}
+
+$('registryType').addEventListener('click', event => {
+    const button = event.target.closest('button[data-type]');
+    if (!button) return;
+    activationType = button.dataset.type;
+    selectRegistryControl('registryType', activationType);
+    try { localStorage.setItem(registryTypeKey, activationType); } catch (error) { console.warn(error); }
+});
+$('registryFilter').addEventListener('click', event => {
+    const button = event.target.closest('button[data-type]');
+    if (!button) return;
+    registryFilter = button.dataset.type;
+    selectRegistryControl('registryFilter', registryFilter);
+    renderRegistry();
+});
+$('boutiqueSearch').addEventListener('input', renderRegistry);
+$('boutiqueAdd').addEventListener('click', activateBrands);
 $('boutiqueNew').addEventListener('keydown', event => {
-    if (event.key === 'Enter' && !event.isComposing && (event.ctrlKey || event.metaKey)) {
+    if (event.key === 'Enter' && !event.isComposing && !event.shiftKey) {
         event.preventDefault();
-        addBoutique();
+        activateBrands();
     }
 });
 $('brand').addEventListener('input', updateBrandType);
 $('clear').addEventListener('click', updateBrandType);
-renderBoutiques();
+selectRegistryControl('registryType', activationType);
+renderRegistry();
 updateBrandType();
+
+/* Native modal focus management, custom CRT animation and confirmation UI. */
+const registryDialog = document.createElement('dialog');
+registryDialog.id = 'registryDialog';
+registryDialog.setAttribute('aria-labelledby', 'modHeading');
+registryDialog.innerHTML = `
+    <div class="mod-frame">
+        <div class="mod-meta"><span>SYS:// BRAND_REGISTRY</span><span>MOD_08</span></div>
+        <div class="mod-shell">
+            <div class="mod-inner">
+                <div class="mod-meta"><span>⌬ SYSTEM / OVERRIDE</span><button type="button" id="modClose" aria-label="Cancel">×</button></div>
+                <div class="mod-line"></div>
+                <h2 id="modHeading">DEACTIVATE MOD?</h2>
+                <div class="mod-brand"><span id="modName"></span> <span id="modType"></span></div>
+                <p id="modDescription" role="status"></p>
+                <div id="modActions">
+                    <button type="button" id="modCancel">CANCEL</button>
+                    <button type="button" id="modConfirm">DEACTIVATE</button>
+                </div>
+                <div id="modProgress" hidden><span></span></div>
+            </div>
+        </div>
+        <div class="mod-meta"><span>▰ ▰ ▰ ▱ ▱</span><span id="modStatus">AWAITING INPUT</span></div>
+    </div>`;
+document.body.append(registryDialog);
+let selectedMod = null;
+let modBusy = false;
+let modClosing = false;
+
+function openRegistryDialog(item) {
+    if (registryDialog.open) return;
+    selectedMod = item;
+    modBusy = false;
+    modClosing = false;
+    registryDialog.className = '';
+    $('modHeading').textContent = 'DEACTIVATE MOD?';
+    $('modName').textContent = item.name;
+    $('modType').textContent = `/ ${item.type}`;
+    $('modType').dataset.type = item.type.toLowerCase();
+    $('modDescription').textContent = 'Remove this MOD from the active registry. Classification will revert to STANDARD.';
+    $('modStatus').textContent = 'AWAITING INPUT';
+    $('modActions').hidden = false;
+    $('modProgress').hidden = true;
+    $('modClose').disabled = false;
+    registryDialog.showModal();
+    $('modCancel').focus();
+}
+
+function closeRegistryDialog() {
+    if (modClosing || !registryDialog.open) return;
+    modClosing = true;
+    registryDialog.classList.add('mod-closing');
+    setTimeout(() => {
+        registryDialog.close();
+        modBusy = false;
+        modClosing = false;
+        selectedMod = null;
+    }, 180);
+}
+
+function cancelRegistryDialog() {
+    if (!modBusy) closeRegistryDialog();
+}
+
+$('modCancel').addEventListener('click', cancelRegistryDialog);
+$('modClose').addEventListener('click', cancelRegistryDialog);
+registryDialog.addEventListener('cancel', event => {
+    event.preventDefault();
+    cancelRegistryDialog();
+});
+registryDialog.addEventListener('click', event => {
+    if (event.target === registryDialog) cancelRegistryDialog();
+});
+$('modConfirm').addEventListener('click', () => {
+    if (modBusy || modClosing || !selectedMod) return;
+    modBusy = true;
+    $('modClose').disabled = true;
+    $('modActions').hidden = true;
+    $('modProgress').hidden = false;
+    $('modHeading').textContent = 'DEACTIVATING...';
+    $('modDescription').textContent = 'Disconnecting MOD from registry.';
+    $('modStatus').textContent = 'EXECUTING OVERRIDE';
+    setTimeout(() => {
+        try {
+            saveRegistry(registry.filter(item => brandKey(item.name) !== brandKey(selectedMod.name)));
+            renderRegistry();
+            updateBrandType();
+            $('boutiqueMessage').textContent = `${selectedMod.name} · MOD DEACTIVATED`;
+            registryDialog.classList.add('mod-done');
+            $('modHeading').textContent = 'MOD DEACTIVATED';
+            $('modType').textContent = '/ STANDARD';
+            $('modType').dataset.type = 'standard';
+            $('modDescription').textContent = '✓ Registry successfully updated.';
+            $('modStatus').textContent = 'OPERATION COMPLETE';
+            $('modProgress').hidden = true;
+            setTimeout(closeRegistryDialog, 900);
+        } catch (error) {
+            $('modHeading').textContent = 'OVERRIDE FAILED';
+            $('modDescription').textContent = 'Unable to save registry. No changes committed.';
+            $('modStatus').textContent = 'RETRY OR CANCEL';
+            $('modProgress').hidden = true;
+            $('modActions').hidden = false;
+            $('modClose').disabled = false;
+            modBusy = false;
+        }
+    }, 650);
+});

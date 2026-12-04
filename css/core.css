@@ -311,6 +311,7 @@ html[data-theme] #clearAll.clear-btn:hover {
 #brandType {
     font-weight: 700;
     font-size: 15px;
+    margin-right: 85px;
 }
 
 #brandType[data-type="boutique"] {
@@ -396,4 +397,280 @@ html[data-theme="light"] #studio button.result-copy-text.result-copied {
 
 #studio #boutiqueRegistry .fieldline {
     align-items: flex-start;
+}
+
+
+/* Boutique registry: compact per-brand delete control. */
+#studio .boutique-row-actions {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 8px;
+}
+
+#studio button.boutique-delete {
+    min-width: 0;
+    padding: 5px 10px;
+    color: var(--red);
+    border: 1px solid var(--red);
+    background: transparent;
+    transition: background .25s ease, color .25s ease;
+}
+
+#studio button.boutique-delete:hover {
+    background: #d90039;
+    color: #ffffff;
+}
+
+/* Registry type controls and angular deactivation buttons. */
+#brandType[data-type="shop"],
+#studio .boutique-row-actions [data-type="shop"] {
+    color: var(--cyan);
+}
+
+#studio .boutique-row-actions [data-type="boutique"] {
+    color: var(--red);
+}
+
+#studio .registry-controls {
+    display: flex;
+    gap: 8px;
+    margin: 12px 0;
+    flex-wrap: wrap;
+}
+
+#studio .registry-controls button {
+    flex: 1;
+    border-radius: 0;
+    color: var(--text);
+    background: transparent;
+}
+
+#studio .registry-controls button[aria-pressed="true"] {
+    border-color: var(--red);
+    color: var(--red);
+    background: color-mix(in srgb, var(--red) 12%, var(--panel));
+}
+
+#studio .registry-controls button[data-type="SHOP"][aria-pressed="true"] {
+    border-color: var(--cyan);
+    color: var(--cyan);
+    background: color-mix(in srgb, var(--cyan) 12%, var(--panel));
+}
+
+#studio button.boutique-delete {
+    border-radius: 0;
+    clip-path: polygon(8px 0, 100% 0, 100% calc(100% - 8px), calc(100% - 8px) 100%, 0 100%, 0 8px);
+    font-weight: 700;
+    letter-spacing: .6px;
+}
+
+/* CRT modal: native dialog top layer, theme-aware angular HUD. */
+#registryDialog {
+    --mod-accent: var(--red);
+    width: min(440px, calc(100vw - 32px));
+    max-width: none;
+    padding: 0;
+    border: 0;
+    background: transparent;
+    color: var(--text);
+    font-family: Rajdhani, sans-serif;
+    overflow: visible;
+}
+
+#registryDialog::backdrop {
+    background: rgba(0, 0, 0, .65);
+    animation: mod-backdrop-in 180ms ease both;
+}
+
+#registryDialog .mod-frame {
+    filter: drop-shadow(0 0 9px color-mix(in srgb, var(--mod-accent) 35%, transparent));
+    animation: mod-power-on 260ms cubic-bezier(.16, 1, .3, 1) both;
+}
+
+#registryDialog.mod-closing .mod-frame {
+    animation: mod-power-off 180ms ease-in both;
+    pointer-events: none;
+}
+
+#registryDialog.mod-closing::backdrop {
+    animation: mod-backdrop-out 180ms ease both;
+}
+
+#registryDialog.mod-done {
+    --mod-accent: #52ed9c;
+}
+
+html[data-theme="light"] #registryDialog.mod-done {
+    --mod-accent: #00804a;
+}
+
+#registryDialog .mod-shell,
+#registryDialog .mod-inner {
+    clip-path: polygon(20px 0, 100% 0, 100% calc(100% - 24px), calc(100% - 24px) 100%, 0 100%, 0 20px);
+}
+
+#registryDialog .mod-shell {
+    padding: 2px;
+    background: var(--mod-accent);
+    margin: 7px 0;
+}
+
+#registryDialog .mod-inner {
+    padding: 22px;
+    background: var(--panel);
+}
+
+#registryDialog .mod-meta {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    color: var(--mod-accent);
+    font-size: 12px;
+    font-weight: 700;
+    letter-spacing: 1.4px;
+}
+
+#registryDialog .mod-line {
+    height: 2px;
+    background: var(--mod-accent);
+    margin: 12px 0 20px;
+}
+
+#registryDialog h2 {
+    margin: 0;
+    font-size: 28px;
+    letter-spacing: 1px;
+}
+
+#registryDialog.mod-done h2 {
+    color: var(--mod-accent);
+}
+
+#registryDialog .mod-brand {
+    margin: 12px 0;
+    color: var(--red);
+    font-size: 21px;
+    font-weight: 700;
+    overflow-wrap: anywhere;
+}
+
+#registryDialog #modType {
+    font-size: 13px;
+    color: var(--muted);
+}
+
+#registryDialog #modType[data-type="shop"] {
+    color: var(--cyan);
+}
+
+#registryDialog #modType[data-type="boutique"] {
+    color: var(--red);
+}
+
+#registryDialog #modDescription {
+    min-height: 42px;
+    color: var(--text);
+    font-size: 15px;
+    line-height: 1.5;
+}
+
+#registryDialog #modActions {
+    display: flex;
+    gap: 10px;
+    margin-top: 24px;
+}
+
+#registryDialog #modActions[hidden],
+#registryDialog #modProgress[hidden] {
+    display: none !important;
+}
+
+#registryDialog button {
+    font: inherit;
+    font-weight: 700;
+    border-radius: 0;
+    cursor: pointer;
+}
+
+#registryDialog #modClose {
+    border: 0;
+    background: transparent;
+    color: var(--mod-accent);
+    font-size: 22px;
+    padding: 0 5px;
+    min-width: 0;
+}
+
+#registryDialog #modActions button {
+    flex: 1;
+    padding: 10px 12px;
+    border: 1px solid var(--red);
+    background: transparent;
+    color: var(--red);
+    clip-path: polygon(8px 0, 100% 0, 100% calc(100% - 8px), calc(100% - 8px) 100%, 0 100%, 0 8px);
+    transition: background 150ms ease, color 150ms ease;
+}
+
+#registryDialog #modActions #modConfirm {
+    background: #d90039;
+    color: white;
+}
+
+#registryDialog #modActions button:hover {
+    background: var(--red);
+    color: var(--panel);
+}
+
+#registryDialog #modProgress {
+    height: 3px;
+    margin-top: 24px;
+    background: color-mix(in srgb, var(--red) 20%, transparent);
+    overflow: hidden;
+}
+
+#registryDialog #modProgress span {
+    display: block;
+    height: 100%;
+    background: var(--red);
+    animation: mod-progress 650ms linear both;
+}
+
+@keyframes mod-progress {
+    from { width: 0; }
+    to { width: 100%; }
+}
+
+@keyframes mod-power-on {
+    0% { opacity: 0; transform: scale(.72, .008); }
+    30% { opacity: .85; transform: scale(1, .018); }
+    65% { opacity: 1; transform: scale(1, .88); }
+    100% { opacity: 1; transform: scale(1); }
+}
+
+@keyframes mod-power-off {
+    0% { opacity: 1; transform: scale(1); }
+    65% { opacity: .8; transform: scale(1, .015); }
+    100% { opacity: 0; transform: scale(.65, .005); }
+}
+
+@keyframes mod-backdrop-in {
+    from { opacity: 0; }
+    to { opacity: 1; }
+}
+
+@keyframes mod-backdrop-out {
+    from { opacity: 1; }
+    to { opacity: 0; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    #registryDialog .mod-frame,
+    #registryDialog.mod-closing .mod-frame,
+    #registryDialog::backdrop,
+    #registryDialog.mod-closing::backdrop,
+    #registryDialog #modProgress span {
+        animation-duration: 1ms;
+    }
 }

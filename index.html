@@ -9,17 +9,17 @@
   <link href="https://cdn.jsdelivr.net/npm/flatpickr/dist/flatpickr.min.css" rel="stylesheet"/>
   <script src="https://cdn.jsdelivr.net/npm/flatpickr">
   </script>
-  <link href="css/workspace-01.css?v=2.1.2" rel="stylesheet"/>
-  <link href="css/workspace-02.css?v=2.1.2" rel="stylesheet"/>
-  <link href="css/workspace-03.css?v=2.1.2" rel="stylesheet"/>
-  <link href="css/workspace-04.css?v=2.1.2" rel="stylesheet"/>
-  <link href="css/workspace-05.css?v=2.1.2" rel="stylesheet"/>
-  <link href="css/workspace-06.css?v=2.1.2" rel="stylesheet"/>
+  <link href="css/workspace-01.css?v=2.1.5" rel="stylesheet"/>
+  <link href="css/workspace-02.css?v=2.1.5" rel="stylesheet"/>
+  <link href="css/workspace-03.css?v=2.1.5" rel="stylesheet"/>
+  <link href="css/workspace-04.css?v=2.1.5" rel="stylesheet"/>
+  <link href="css/workspace-05.css?v=2.1.5" rel="stylesheet"/>
+  <link href="css/workspace-06.css?v=2.1.5" rel="stylesheet"/>
   <link href="https://fonts.googleapis.com/css2?family=Rajdhani:wght@400;500;600;700&amp;display=swap" rel="stylesheet"/>
-  <link href="css/workspace-07.css?v=2.1.2" rel="stylesheet">
-   <link href="css/workspace-08.css?v=2.1.2" rel="stylesheet"/>
+  <link href="css/workspace-07.css?v=2.1.5" rel="stylesheet">
+   <link href="css/workspace-08.css?v=2.1.5" rel="stylesheet"/>
 
-  <link rel="stylesheet" href="css/core.css?v=2.1.2">
+  <link rel="stylesheet" href="css/core.css?v=2.1.5">
  </head>
  <body>
   <main>
@@ -323,18 +323,29 @@
       <section class="core-tile">
           <h2 class="fold-heading">
               <button aria-controls="boutiqueRegistry" aria-expanded="false" class="fold-toggle" type="button">
-                  <span>boutique_registry</span>
+                  <span>brand_registry</span>
               </button>
           </h2>
           <div id="boutiqueRegistry" hidden>
-              <input id="boutiqueSearch" placeholder="Search boutique brand..." aria-label="Search boutique brand"/>
-              <div class="fieldline">
-                  <textarea id="boutiqueNew" rows="4" placeholder="Enter or paste boutique brands (one per line)" aria-label="New boutique brands"></textarea>
-                  <button id="boutiqueAdd" type="button">Add</button>
+              <input id="boutiqueSearch" placeholder="Search brand..." aria-label="Search brand"/>
+              <div class="registry-controls" id="registryType" aria-label="Activation type">
+                  <button type="button" data-type="BOUTIQUE" aria-pressed="true">BOUTIQUE</button>
+                  <button type="button" data-type="SHOP" aria-pressed="false">SHOP</button>
               </div>
+              <div class="fieldline">
+                  <textarea id="boutiqueNew" rows="4" placeholder="Paste brands (one per line) · Enter to activate" aria-label="New brands"></textarea>
+                  <button id="boutiqueAdd" type="button">ACTIVATE</button>
+              </div>
+              <small>Enter to activate · Shift + Enter for a new line</small>
               <p id="boutiqueMessage" role="status"></p>
+              <div class="registry-controls" id="registryFilter" aria-label="Filter brands">
+                  <button type="button" data-type="ALL" aria-pressed="true">ALL</button>
+                  <button type="button" data-type="BOUTIQUE" aria-pressed="false">BOUTIQUE</button>
+                  <button type="button" data-type="SHOP" aria-pressed="false">SHOP</button>
+              </div>
+              <p id="registryCount" role="status"></p>
               <table>
-                  <thead><tr><th>BRAND</th><th>BOUTIQUE</th></tr></thead>
+                  <thead><tr><th>BRAND</th><th>TYPE</th></tr></thead>
                   <tbody id="boutiqueRows"></tbody>
               </table>
           </div>
@@ -517,18 +528,18 @@
     </section>
    </section>
    <section hidden="" id="mechanic">
-    <iframe src="modules/mechanic.html?v=2.1.2" style="width:100%;height:1400px;border:0;display:block" title="Data Nexus">
+    <iframe src="modules/mechanic.html?v=2.1.5" style="width:100%;height:1400px;border:0;display:block" title="Data Nexus">
     </iframe>
    </section>
    <section hidden="" id="compressor">
-    <iframe src="modules/compressor.html?v=2.1.2" style="width:100%;height:1100px;border:0;display:block" title="Image Compressor">
+    <iframe src="modules/compressor.html?v=2.1.5" style="width:100%;height:1100px;border:0;display:block" title="Image Compressor">
     </iframe>
    </section>
   </main>
   <div class="toast" id="toast" role="status">
   </div>
-  <script src="js/workspace.js?v=2.1.2">
+  <script src="js/workspace.js?v=2.1.5">
   </script>
-  <script src="js/core.js?v=2.1.2"></script>
+  <script src="js/core.js?v=2.1.5"></script>
  </body>
 </html>
